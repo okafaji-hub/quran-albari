@@ -1,0 +1,34 @@
+{
+  "name": "قرآن الباري - المصحف والتفسير الصوتي الذكي | Quran Albari",
+  "short_name": "قرآن الباري",
+  "description": "تطبيق قرآن الباري - المصحف الشريف والتفاسير المعتمدة مع التلاوة الصوتية والتفسير الناطق الذكي الفصيح بأحكام التجويد.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08111e",
+  "theme_color": "#08111e",
+  "orientation": "any",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

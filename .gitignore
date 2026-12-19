@@ -1,0 +1,16 @@
+node_modules/
+www/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.apk
+*.aab
+*.mp3
+*.wav
+*.m4a
+__pycache__/
+scratch/
+audio_cache/
+demo_audio/
+voice_training_dataset/

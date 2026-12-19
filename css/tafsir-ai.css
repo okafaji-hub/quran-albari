@@ -1,0 +1,1589 @@
+/* ==========================================================================
+   تنسيقات تفاسير أهل البيت (ع) - نافذة منبثقة وسطية مع التفسير الصوتي
+   ========================================================================== */
+
+/* Overlay */
+.tafsir-drawer-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 200;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tafsir-drawer-overlay.active {
+  display: block;
+  opacity: 1;
+}
+
+/* Centered Dialog Modal (النافذة الوسطية الكاملة والواضحة) */
+.tafsir-drawer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.92);
+  width: 94%;
+  max-width: 680px;
+  max-height: 88vh;
+  margin: 0;
+  background: var(--primary-navy);
+  border: 2px solid var(--gold-primary);
+  border-radius: 24px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px var(--gold-glow);
+  z-index: 205;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  overflow: hidden;
+}
+
+.tafsir-drawer.active {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Modal Header */
+.drawer-header {
+  padding: 12px 18px;
+  background: rgba(15, 31, 51, 0.98);
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.drawer-title-group h2 {
+  font-size: 1.05rem;
+  color: var(--gold-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Modal Body */
+.drawer-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.drawer-body::-webkit-scrollbar {
+  width: 6px;
+}
+.drawer-body::-webkit-scrollbar-thumb {
+  background: var(--gold-primary);
+  border-radius: 3px;
+}
+
+/* Ayah Highlight Quote */
+.ayah-highlight-quote {
+  background: rgba(8, 17, 30, 0.7);
+  border-right: 4px solid var(--gold-primary);
+  padding: 12px 16px;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  margin-bottom: 12px;
+  font-family: var(--font-quran);
+  font-size: 1.4rem;
+  line-height: 2.1;
+  color: var(--gold-light);
+  text-align: right;
+}
+
+/* ==========================================================================
+   مشغل التفسير الصوتي (Audio Tafsir Player Bar)
+   ========================================================================== */
+.audio-tafsir-bar {
+  background: linear-gradient(135deg, rgba(7, 46, 37, 0.95) 0%, rgba(15, 31, 51, 0.95) 100%);
+  border: 1px solid var(--gold-primary);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.btn-play-audio-tafsir {
+  background: linear-gradient(135deg, #d4af37 0%, #aa8524 100%);
+  border: none;
+  color: #08111e;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 0.85rem;
+  padding: 7px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 2px 10px var(--gold-glow);
+  transition: var(--transition);
+}
+
+.btn-play-audio-tafsir:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 15px var(--gold-glow);
+}
+
+.btn-play-audio-tafsir.playing {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: #fff;
+  animation: pulseAudio 1.5s infinite;
+}
+
+.btn-play-audio-tafsir.loading {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #08111e;
+  cursor: wait;
+}
+
+@keyframes pulseAudio {
+  0% { box-shadow: 0 0 5px rgba(239, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.8); }
+  100% { box-shadow: 0 0 5px rgba(239, 68, 68, 0.4); }
+}
+
+.audio-tafsir-status {
+  font-size: 0.78rem;
+  color: #a7f3d0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.audio-tafsir-speed {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Tafsir Book Tabs */
+.tafsir-tabs-nav {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tafsir-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.tafsir-tab-btn:hover {
+  color: var(--gold-light);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tafsir-tab-btn.active {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: var(--gold-primary);
+  color: var(--gold-light);
+}
+
+.tafsir-content-pane {
+  background: rgba(18, 35, 58, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 16px;
+  line-height: 1.9;
+  font-size: 0.95rem;
+  color: #e2e8f0;
+}
+
+.tafsir-author-badge {
+  display: inline-block;
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* Chat & Sciences */
+.chat-bubble {
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  line-height: 1.8;
+  font-size: 0.9rem;
+}
+
+.chat-bubble.ai {
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: rgba(15, 31, 51, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  color: #f1f5f9;
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, rgba(7, 46, 37, 0.95) 0%, rgba(16, 185, 129, 0.3) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: #fff;
+}
+
+.dua-box {
+  background: rgba(8, 17, 30, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  font-family: var(--font-quran);
+  font-size: 1.25rem;
+  line-height: 2.1;
+  color: #fef3c7;
+}
+
+.mic-action-btn {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 1.8rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px 0;
+  transition: var(--transition);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+.mic-action-btn.recording {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  animation: pulseMic 1.5s infinite;
+}
+
+@keyframes pulseMic {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.word-correct {
+  color: #34d399;
+  text-shadow: 0 0 6px rgba(52, 211, 153, 0.4);
+}
+
+.word-missed {
+  color: #f87171;
+  text-decoration: underline;
+}
+
+.memorize-flashcard {
+  background: linear-gradient(135deg, rgba(15, 31, 51, 0.95) 0%, rgba(7, 46, 37, 0.9) 100%);
+  border: 2px solid var(--gold-primary);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-align: center;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.hidden-word {
+  background: rgba(212, 175, 55, 0.2);
+  border-bottom: 2px dashed var(--gold-primary);
+  color: transparent;
+  cursor: pointer;
+  padding: 0 6px;
+  border-radius: 4px;
+  transition: var(--transition);
+}
+
+.hidden-word.revealed {
+  color: #fff;
+  background: transparent;
+  border-bottom-style: solid;
+}
+
+/* ==========================================================================
+   مكتبة وقارئ كتب التفاسير التفاعلي (Tafsir Library & Reader)
+   ========================================================================== */
+
+.tafsir-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.tafsir-book-card {
+  cursor: pointer;
+  border: 1px solid var(--card-border);
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.tafsir-book-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-primary);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 18px var(--gold-glow);
+}
+
+.book-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.book-badge {
+  font-size: 0.7rem;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid;
+}
+
+.book-method {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.book-title {
+  color: var(--gold-light);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+
+.book-author {
+  font-size: 0.78rem;
+  color: #38bdf8;
+  margin-bottom: 8px;
+}
+
+.book-summary {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  flex: 1;
+}
+
+/* Tafsir Reader Controls (شريط القارئ التفاعلي - حقول واسعة مع ترقيم مصغر مدمج) */
+.tafsir-reader-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  background: rgba(8, 17, 30, 0.6);
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+[data-theme="sepia"] .tafsir-reader-controls,
+[data-theme="light"] .tafsir-reader-controls {
+  background: #fdfaf3 !important;
+  border: 1.5px solid #b08210 !important;
+  box-shadow: 0 3px 10px rgba(176, 130, 16, 0.12) !important;
+}
+
+.t-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.t-control-group.book-group {
+  flex: 1.45;
+  min-width: 200px;
+}
+
+.t-control-group.surah-group {
+  flex: 1.15;
+  min-width: 170px;
+}
+
+.t-control-group.ayah-group {
+  flex: 0 0 auto;
+  width: 95px;
+}
+
+.t-control-group label {
+  font-size: 0.76rem;
+  color: var(--gold-light);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[data-theme="sepia"] .t-control-group label,
+[data-theme="light"] .t-control-group label {
+  color: #5c3f07 !important;
+}
+
+/* Compact Ayah Stepper Box with embedded Prev/Next buttons (حقل ترقيم مصغر ومدمج بداخله الأسهم) */
+.reader-ayah-stepper-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  box-sizing: border-box;
+  background: var(--surface-navy);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+[data-theme="sepia"] .reader-ayah-stepper-box,
+[data-theme="light"] .reader-ayah-stepper-box {
+  background: #ffffff !important;
+  border: 1.5px solid #b08210 !important;
+  box-shadow: 0 2px 5px rgba(176, 130, 16, 0.1) !important;
+}
+
+.ayah-stepper-btn {
+  width: 26px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--gold-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.ayah-stepper-btn:hover {
+  background: rgba(212, 175, 55, 0.2);
+  color: var(--gold-light);
+}
+
+[data-theme="sepia"] .ayah-stepper-btn,
+[data-theme="light"] .ayah-stepper-btn {
+  color: #7d5903 !important;
+}
+
+[data-theme="sepia"] .ayah-stepper-btn:hover,
+[data-theme="light"] .ayah-stepper-btn:hover {
+  background: #f0e2c8 !important;
+  color: #2b1f04 !important;
+}
+
+.ayah-stepper-select {
+  flex: 1;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  padding: 0 2px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+[data-theme="sepia"] .ayah-stepper-select,
+[data-theme="light"] .ayah-stepper-select {
+  color: #1a1612 !important;
+}
+
+.ayah-stepper-select option {
+  background: #08111e;
+  color: #f1f5f9;
+  text-align: center;
+}
+
+[data-theme="sepia"] .ayah-stepper-select option,
+[data-theme="light"] .ayah-stepper-select option {
+  background: #ffffff !important;
+  color: #1a1612 !important;
+}
+
+/* Reader Ayah Box */
+.reader-ayah-box {
+  background: radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.12) 0%, rgba(15, 31, 51, 0.95) 100%);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 16px 14px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.reader-ayah-quran {
+  font-family: var(--font-quran);
+  font-size: 1.35rem;
+  color: var(--gold-light);
+  line-height: 2.1;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+.reader-ayah-meta {
+  font-size: 0.78rem;
+  color: #34d399;
+  font-weight: 600;
+}
+
+/* Quick Book Switcher Tabs */
+.reader-book-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.r-book-tab {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.r-book-tab:hover {
+  color: var(--gold-light);
+  border-color: var(--gold-primary);
+}
+
+.r-book-tab.active {
+  background: var(--gold-primary);
+  color: #08111e;
+  border-color: var(--gold-primary);
+  font-weight: bold;
+  box-shadow: 0 0 10px var(--gold-glow);
+}
+
+/* Tafsir Content Body */
+.reader-tafsir-body {
+  background: rgba(15, 31, 51, 0.7);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 0.92rem;
+  line-height: 1.85;
+  color: #e2e8f0;
+  min-height: 120px;
+  margin-bottom: 12px;
+}
+
+.reader-tafsir-body strong {
+  color: var(--gold-light);
+}
+
+/* ==========================================================================
+   Tafsir Reader Audio Progress Bar (شريط التقدم والوقت للتفسير الصوتي)
+   ========================================================================== */
+.reader-audio-progress-bar {
+  background: rgba(8, 17, 30, 0.75);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.reader-audio-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+}
+
+.reader-audio-label {
+  color: var(--gold-light);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reader-audio-times {
+  font-family: monospace, var(--font-main);
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.reader-audio-times .time-cur {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.reader-audio-times .time-tot {
+  color: var(--gold-primary);
+  font-weight: 600;
+}
+
+.reader-audio-slider-wrap {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  direction: ltr !important;
+}
+
+.reader-audio-slider-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  position: relative;
+  transition: height 0.15s ease;
+  direction: ltr !important;
+}
+
+.reader-audio-slider-fill {
+  position: absolute;
+  top: 0;
+  left: 0 !important;
+  right: auto !important;
+  bottom: 0;
+  height: 100%;
+  width: 0%;
+  direction: ltr !important;
+  background: linear-gradient(90deg, #10b981 0%, #34d399 70%, #d4af37 100%);
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+}
+
+.reader-audio-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  right: auto !important;
+  direction: ltr !important;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #34d399;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(52, 211, 153, 0.8);
+  pointer-events: none;
+  transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+.reader-audio-slider-wrap:hover .reader-audio-slider-thumb {
+  transform: translate(-50%, -50%) scale(1.25);
+  background: #d4af37;
+}
+
+/* Controls row (أزرار التقديم والتأخير وإعادة الاستماع والإيقاف المؤقت في سطر واحد بدون انكسار) */
+.reader-audio-controls-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(212, 175, 55, 0.25);
+  width: 100%;
+}
+
+.audio-ctrl-btns-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap !important;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 2px 0;
+}
+
+.audio-ctrl-btns-group::-webkit-scrollbar {
+  display: none;
+}
+
+.audio-skip-pill {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #f8fafc !important;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.audio-skip-pill i {
+  color: var(--gold-light);
+  font-size: 0.75rem;
+}
+
+.audio-skip-pill:hover {
+  background: rgba(212, 175, 55, 0.28);
+  border-color: var(--gold-primary);
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.audio-skip-pill.primary {
+  color: #fce074 !important;
+  border-color: var(--gold-primary);
+  background: rgba(212, 175, 55, 0.18);
+}
+
+.audio-skip-pill.play-pause-btn {
+  background: linear-gradient(135deg, #fce074 0%, #d4af37 60%, #997819 100%);
+  color: #08111e !important;
+  border-color: #fff5cc;
+  font-weight: 800;
+  padding: 4px 8px;
+}
+
+.audio-skip-pill.play-pause-btn i {
+  color: #08111e !important;
+}
+
+.audio-skip-pill:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 500px) {
+  .audio-ctrl-btns-group {
+    gap: 2.5px;
+  }
+  .audio-skip-pill {
+    padding: 3px 4.5px !important;
+    font-size: 0.67rem !important;
+  }
+}
+
+.reader-audio-slider-wrap:hover .reader-audio-slider-track {
+  height: 8px;
+}
+
+/* Light / Sepia Mode (وضع القراءة النهاري/الورقي عالي الوضوح والتباين) */
+[data-theme="sepia"] .reader-audio-progress-bar,
+[data-theme="light"] .reader-audio-progress-bar {
+  background: #fdfaf3 !important;
+  border-color: #c29d38 !important;
+  box-shadow: 0 2px 10px rgba(100, 70, 10, 0.08) !important;
+}
+
+[data-theme="sepia"] .reader-audio-label,
+[data-theme="light"] .reader-audio-label {
+  color: #3b2803 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="sepia"] .reader-audio-slider-track,
+[data-theme="light"] .reader-audio-slider-track {
+  background: rgba(176, 130, 16, 0.25) !important;
+  direction: ltr !important;
+}
+
+[data-theme="sepia"] .reader-audio-slider-fill,
+[data-theme="light"] .reader-audio-slider-fill {
+  left: 0 !important;
+  right: auto !important;
+  direction: ltr !important;
+  background: linear-gradient(90deg, #059669 0%, #10b981 70%, #b08210 100%) !important;
+}
+
+[data-theme="sepia"] .reader-audio-slider-thumb,
+[data-theme="light"] .reader-audio-slider-thumb {
+  right: auto !important;
+  direction: ltr !important;
+  background: #059669 !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="sepia"] .reader-audio-times .time-cur,
+[data-theme="light"] .reader-audio-times .time-cur {
+  color: #047857 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="sepia"] .reader-audio-times .time-tot,
+[data-theme="light"] .reader-audio-times .time-tot {
+  color: #7d5903 !important;
+  font-weight: 700 !important;
+}
+
+[data-theme="sepia"] .audio-skip-pill,
+[data-theme="light"] .audio-skip-pill {
+  background: #ffffff !important;
+  border: 1.5px solid #c29d38 !important;
+  color: #1e293b !important;
+  font-weight: 700 !important;
+  font-size: 0.72rem !important;
+  padding: 3px 7px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+}
+
+[data-theme="sepia"] .audio-skip-pill i,
+[data-theme="light"] .audio-skip-pill i {
+  color: #b08210 !important;
+}
+
+[data-theme="sepia"] .audio-skip-pill:hover,
+[data-theme="light"] .audio-skip-pill:hover {
+  background: #fbf3dc !important;
+  border-color: #8c6508 !important;
+  color: #000000 !important;
+}
+
+[data-theme="sepia"] .audio-skip-pill.primary,
+[data-theme="light"] .audio-skip-pill.primary {
+  background: #fef9ed !important;
+  color: #7d5903 !important;
+  border-color: #b08210 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="sepia"] .audio-skip-pill.play-pause-btn,
+[data-theme="light"] .audio-skip-pill.play-pause-btn {
+  background: #b08210 !important;
+  color: #ffffff !important;
+  border-color: #8c6508 !important;
+}
+
+[data-theme="sepia"] .audio-skip-pill.play-pause-btn i,
+[data-theme="light"] .audio-skip-pill.play-pause-btn i {
+  color: #ffffff !important;
+}
+
+/* Actions Row */
+.reader-actions-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   Day/Sepia Theme Overrides for Tafsir Modal & Ayah Highlight Quote
+   (حل مشكلة تباين ووضوح ألوان نصوص الآيات والتفاسير في الوضع النهاري)
+   ========================================================================== */
+[data-theme="sepia"] .tafsir-drawer,
+[data-theme="light"] .tafsir-drawer {
+  background: #fffdf9 !important;
+  border: 2px solid #b08210 !important;
+  box-shadow: 0 25px 60px rgba(100, 70, 10, 0.25) !important;
+}
+
+[data-theme="sepia"] .drawer-header,
+[data-theme="light"] .drawer-header {
+  background: #fdfaf3 !important;
+  border-bottom: 1.5px solid #b08210 !important;
+}
+
+[data-theme="sepia"] .drawer-title-group h2,
+[data-theme="light"] .drawer-title-group h2 {
+  color: #2b1f04 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="sepia"] .drawer-close-btn,
+[data-theme="light"] .drawer-close-btn {
+  background: #ffffff !important;
+  border: 1px solid #b08210 !important;
+  color: #3b2803 !important;
+}
+
+/* حل مشكلة عدم وضوح نص الآية المقتبسة في التفسير */
+[data-theme="sepia"] .ayah-highlight-quote,
+[data-theme="light"] .ayah-highlight-quote {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(176, 130, 16, 0.35) !important;
+  border-right: 5px solid #b08210 !important;
+  color: #1a1612 !important;
+  box-shadow: 0 3px 12px rgba(100, 70, 10, 0.08) !important;
+}
+
+/* مشغل التفسير الصوتي في الوضع النهاري */
+[data-theme="sepia"] .audio-tafsir-bar,
+[data-theme="light"] .audio-tafsir-bar {
+  background: linear-gradient(135deg, #fdf8ee 0%, #f5ecd8 100%) !important;
+  border: 1.5px solid #b08210 !important;
+  box-shadow: 0 2px 8px rgba(100, 70, 10, 0.1) !important;
+}
+
+[data-theme="sepia"] .audio-tafsir-status,
+[data-theme="light"] .audio-tafsir-status {
+  color: #0b583c !important;
+  font-weight: 700 !important;
+}
+
+[data-theme="sepia"] .btn-play-audio-tafsir,
+[data-theme="light"] .btn-play-audio-tafsir {
+  background: linear-gradient(135deg, #b08210 0%, #7d5903 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(125, 89, 3, 0.35) !important;
+}
+
+[data-theme="sepia"] .btn-stop-audio-tafsir,
+[data-theme="light"] .btn-stop-audio-tafsir {
+  background: #ffffff !important;
+  border: 1.5px solid #ef4444 !important;
+  color: #b91c1c !important;
+}
+
+[data-theme="sepia"] .audio-tafsir-voice-select select,
+[data-theme="light"] .audio-tafsir-voice-select select {
+  background: #ffffff !important;
+  border: 1.5px solid #b08210 !important;
+  color: #2b1f04 !important;
+}
+
+/* تبويبات التفسير في الوضع النهاري */
+[data-theme="sepia"] .tafsir-tab-btn,
+[data-theme="light"] .tafsir-tab-btn {
+  background: #ffffff !important;
+  border: 1.5px solid #b08210 !important;
+  color: #4a3618 !important;
+  font-weight: 700 !important;
+}
+
+[data-theme="sepia"] .tafsir-tab-btn.active,
+[data-theme="light"] .tafsir-tab-btn.active {
+  background: linear-gradient(135deg, #b08210 0%, #7d5903 100%) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="sepia"] .tafsir-pane,
+[data-theme="light"] .tafsir-pane,
+[data-theme="sepia"] .tafsir-content-pane,
+[data-theme="light"] .tafsir-content-pane {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(176, 130, 16, 0.35) !important;
+  box-shadow: 0 4px 16px rgba(100, 70, 10, 0.08) !important;
+}
+
+[data-theme="sepia"] .tafsir-content-pane,
+[data-theme="light"] .tafsir-content-pane,
+[data-theme="sepia"] .tafsir-text-content,
+[data-theme="light"] .tafsir-text-content {
+  color: #1a1612 !important;
+  font-weight: 600 !important;
+  line-height: 2 !important;
+}
+
+[data-theme="sepia"] .tafsir-text-content strong,
+[data-theme="light"] .tafsir-text-content strong {
+  color: #78350f !important;
+}
+
+[data-theme="sepia"] .tafsir-author-badge,
+[data-theme="light"] .tafsir-author-badge {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #065f46 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  font-weight: 800 !important;
+}
+
+/* ==========================================================================
+   AI Quranic Assistant & Tadabbur Chat Card Styles
+   توسيع نافذة البحث الدلالي لتملأ كامل عرض الشاشة مع تنسيق شبكي احترافي للآيات
+   ========================================================================== */
+.ai-chat-card {
+  width: 100%;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+#view-ai {
+  width: 100%;
+}
+
+.ayah-cards-scrollbox {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 65vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+@media (max-width: 768px) {
+  .ayah-cards-scrollbox {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.scholarly-ayah-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 10px;
+  padding: 12px 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.scholarly-ayah-card:hover {
+  border-color: var(--gold-primary);
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.16);
+  transform: translateY(-2px);
+}
+
+/* Light / Sepia Mode for Scholarly Cards */
+[data-theme="sepia"] .scholarly-ayah-card,
+[data-theme="light"] .scholarly-ayah-card {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(176, 130, 16, 0.3) !important;
+  box-shadow: 0 2px 8px rgba(100, 70, 10, 0.06) !important;
+}
+
+[data-theme="sepia"] .scholarly-ayah-card:hover,
+[data-theme="light"] .scholarly-ayah-card:hover {
+  border-color: #b08210 !important;
+  box-shadow: 0 4px 14px rgba(100, 70, 10, 0.12) !important;
+}
+
+[data-theme="sepia"] .scholarly-ayah-text,
+[data-theme="light"] .scholarly-ayah-text {
+  color: #1a1612 !important;
+}
+
+.ai-chat-header {
+  padding: 10px 14px;
+  background: rgba(8, 17, 30, 0.95);
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ai-chat-title {
+  color: #fce074 !important;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.ai-chat-footer {
+  padding: 8px 10px;
+  background: rgba(8, 17, 30, 0.95);
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#ai-topics-dropdown {
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--text-main);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 8px;
+  outline: none;
+}
+#ai-topics-dropdown option,
+#ai-topics-dropdown optgroup {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+/* Light & Sepia Mode for AI Assistant & Semantic Search (Tab 3) */
+[data-theme="sepia"] .ai-chat-card,
+[data-theme="light"] .ai-chat-card {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(176, 130, 16, 0.35) !important;
+  box-shadow: 0 4px 20px rgba(100, 70, 10, 0.08) !important;
+}
+
+[data-theme="sepia"] .ai-chat-header,
+[data-theme="light"] .ai-chat-header {
+  background: linear-gradient(90deg, #fbf5e8 0%, #fdf8ee 100%) !important;
+  border-bottom: 1.5px solid rgba(176, 130, 16, 0.3) !important;
+}
+
+[data-theme="sepia"] .ai-chat-title,
+[data-theme="light"] .ai-chat-title {
+  color: #3b2803 !important;
+  font-size: 0.92rem !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="sepia"] .ai-messages-list,
+[data-theme="light"] .ai-messages-list {
+  background: #fffdfa !important;
+}
+
+[data-theme="sepia"] .chat-bubble.ai,
+[data-theme="light"] .chat-bubble.ai {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(176, 130, 16, 0.35) !important;
+  color: #1a1612 !important;
+  box-shadow: 0 2px 8px rgba(100, 70, 10, 0.06) !important;
+}
+
+[data-theme="sepia"] .chat-bubble.ai strong,
+[data-theme="light"] .chat-bubble.ai strong {
+  color: #065f46 !important;
+}
+
+[data-theme="sepia"] .chat-bubble.user,
+[data-theme="light"] .chat-bubble.user {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #065f46 !important;
+}
+
+[data-theme="sepia"] .ai-chat-footer,
+[data-theme="light"] .ai-chat-footer,
+[data-theme="sepia"] .ai-chat-top-search,
+[data-theme="light"] .ai-chat-top-search,
+[data-theme="sepia"] #ai-sticky-results-header,
+[data-theme="light"] #ai-sticky-results-header {
+  background: #fbf5e8 !important;
+  border-top: 1.5px solid rgba(176, 130, 16, 0.3) !important;
+  border-bottom: 1.5px solid rgba(176, 130, 16, 0.3) !important;
+}
+
+[data-theme="sepia"] #ai-sticky-meta-sub,
+[data-theme="light"] #ai-sticky-meta-sub {
+  color: #78634e !important;
+}
+
+[data-theme="sepia"] #semantic-search-input,
+[data-theme="light"] #semantic-search-input,
+[data-theme="sepia"] #ai-chat-input,
+[data-theme="light"] #ai-chat-input,
+[data-theme="sepia"] #ai-topics-dropdown,
+[data-theme="light"] #ai-topics-dropdown {
+  background: #ffffff !important;
+  color: #1a1612 !important;
+  border: 1.5px solid #b08210 !important;
+}
+
+[data-theme="sepia"] #ai-topics-dropdown option,
+[data-theme="light"] #ai-topics-dropdown option,
+[data-theme="sepia"] #ai-topics-dropdown optgroup,
+[data-theme="light"] #ai-topics-dropdown optgroup {
+  background: #ffffff !important;
+  color: #1a1612 !important;
+}
+
+[data-theme="sepia"] #semantic-search-input::placeholder,
+[data-theme="light"] #semantic-search-input::placeholder,
+[data-theme="sepia"] #ai-chat-input::placeholder,
+[data-theme="light"] #ai-chat-input::placeholder {
+  color: #78634e !important;
+}
+
+[data-theme="sepia"] #view-ai p,
+[data-theme="light"] #view-ai p {
+  color: #4a3b2c !important;
+}
+
+[data-theme="sepia"] #view-ai h2,
+[data-theme="light"] #view-ai h2 {
+  color: #3b2803 !important;
+}
+
+/* ==========================================================================
+   Tab 4: Labs, Voice Practice & Memorizer Styles & Light/Sepia Themes
+   توحيد ارتفاع الحقول في رأس الصفحة وتصحيح وضوح النصوص داخل المربعات
+   ========================================================================== */
+.lab-nav-toolbar {
+  background: rgba(8, 17, 30, 0.85);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lab-nav-selects-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.lab-nav-btns-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* توحيد الارتفاع لجميع الحقول والأزرار في شريط رأس الصفحة */
+.lab-nav-control {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  vertical-align: middle !important;
+  font-family: inherit !important;
+  font-size: 0.82rem !important;
+  border-radius: 8px !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+
+.lab-nav-select {
+  padding: 0 10px !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.5) !important;
+}
+
+#voice-surah-select.lab-nav-select {
+  flex: 1;
+  min-width: 155px;
+}
+
+#voice-ayah-select.lab-nav-select {
+  width: 85px;
+  min-width: 85px;
+}
+
+.lab-nav-btn {
+  padding: 0 10px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+/* المربع الأول: صندوق الآية المستهدفة */
+.lab-ayah-target-box {
+  font-family: var(--font-quran);
+  font-size: 1.65rem;
+  color: #fce074;
+  line-height: 2.2;
+  text-align: center;
+  background: rgba(8, 17, 30, 0.7);
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(212, 175, 55, 0.35);
+  margin-bottom: 12px;
+  user-select: text;
+  transition: all 0.25s ease;
+}
+
+.lab-target-meta-row {
+  font-size: 0.82rem;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lab-meta-badge {
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lab-auto-advance-label {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  user-select: none;
+}
+
+.lab-mic-status-label {
+  color: var(--gold-light);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.recognized-words-display {
+  min-height: 60px;
+  font-size: 1.25rem;
+  padding: 12px 16px;
+  margin-top: 12px;
+  border-radius: 12px;
+  background: rgba(8, 17, 30, 0.65);
+  border: 1px dashed rgba(212, 175, 55, 0.3);
+  text-align: center;
+  color: #e2e8f0;
+}
+
+.card-ayah-hidden {
+  font-family: var(--font-quran);
+  font-size: 1.55rem;
+  line-height: 2.3;
+  margin-bottom: 14px;
+  color: #fce074;
+}
+
+/* Light / Sepia Themes for Tab 4 */
+[data-theme="sepia"] .lab-nav-toolbar,
+[data-theme="light"] .lab-nav-toolbar {
+  background: #fdfaf3 !important;
+  border: 1.5px solid rgba(176, 130, 16, 0.35) !important;
+  box-shadow: 0 1px 4px rgba(176, 130, 16, 0.08) !important;
+}
+
+[data-theme="sepia"] .lab-nav-select,
+[data-theme="light"] .lab-nav-select {
+  background: #ffffff !important;
+  border: 1.5px solid #b08210 !important;
+  color: #1a1612 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+}
+
+[data-theme="sepia"] .lab-nav-btn,
+[data-theme="light"] .lab-nav-btn {
+  background: #ffffff !important;
+  border: 1.5px solid #b08210 !important;
+  color: #3b2803 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+}
+
+[data-theme="sepia"] .lab-nav-btn:hover,
+[data-theme="light"] .lab-nav-btn:hover {
+  background: #fbf5e8 !important;
+  border-color: #8c6508 !important;
+}
+
+[data-theme="sepia"] .lab-nav-btn.btn-tafsir,
+[data-theme="light"] .lab-nav-btn.btn-tafsir {
+  background: linear-gradient(135deg, #b08210 0%, #8c6508 100%) !important;
+  color: #ffffff !important;
+  border-color: #694b05 !important;
+}
+
+/* المربع الأول: صندوق الآية المستهدفة */
+[data-theme="sepia"] .lab-ayah-target-box,
+[data-theme="light"] .lab-ayah-target-box {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(176, 130, 16, 0.4) !important;
+  color: #1a1612 !important;
+  box-shadow: 0 3px 14px rgba(100, 70, 10, 0.08) !important;
+  text-shadow: none !important;
+}
+
+/* المربع الثاني: صندوق نتائج مطابقة الصوت */
+[data-theme="sepia"] .recognized-words-display,
+[data-theme="light"] .recognized-words-display {
+  background: #fdfaf3 !important;
+  border: 1.5px dashed rgba(176, 130, 16, 0.4) !important;
+  color: #2b1f04 !important;
+}
+
+/* المربع الثالث: بطاقة مثبت الحفظ الذكي */
+[data-theme="sepia"] .memorize-flashcard,
+[data-theme="light"] .memorize-flashcard {
+  background: linear-gradient(135deg, #fdfbf7 0%, #fbf6ec 100%) !important;
+  border: 2px solid #b08210 !important;
+  box-shadow: 0 4px 20px rgba(100, 70, 10, 0.1) !important;
+}
+
+[data-theme="sepia"] .card-ayah-hidden,
+[data-theme="light"] .card-ayah-hidden {
+  color: #1a1612 !important;
+}
+
+[data-theme="sepia"] .card-ayah-hidden span,
+[data-theme="light"] .card-ayah-hidden span {
+  color: #1a1612 !important;
+}
+
+[data-theme="sepia"] .hidden-word,
+[data-theme="light"] .hidden-word {
+  background: rgba(176, 130, 16, 0.15) !important;
+  border-bottom: 2px dashed #b08210 !important;
+  color: transparent !important;
+}
+
+[data-theme="sepia"] .hidden-word.revealed,
+[data-theme="light"] .hidden-word.revealed {
+  color: #047857 !important;
+  background: transparent !important;
+  border-bottom-style: solid !important;
+}
+
+/* نصوص التسميات والعناوين */
+[data-theme="sepia"] .lab-meta-badge,
+[data-theme="light"] .lab-meta-badge {
+  color: #065f46 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="sepia"] .lab-auto-advance-label,
+[data-theme="light"] .lab-auto-advance-label {
+  color: #4a3818 !important;
+  font-weight: 700 !important;
+}
+
+[data-theme="sepia"] .lab-mic-status-label,
+[data-theme="light"] .lab-mic-status-label {
+  color: #3b2803 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="sepia"] .lab-card-title,
+[data-theme="light"] .lab-card-title,
+[data-theme="sepia"] #view-labs h3,
+[data-theme="light"] #view-labs h3 {
+  color: #3b2803 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="sepia"] .lab-card-sub,
+[data-theme="light"] .lab-card-sub,
+[data-theme="sepia"] #view-labs p,
+[data-theme="light"] #view-labs p {
+  color: #4a3818 !important;
+}
+
+/* ==========================================================================
+   شريط المقترحات السريعة لمساعد القرآن الذكي والبحث الدلالي الموحد
+   ========================================================================== */
+.ai-quick-topics-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: rgba(11, 23, 38, 0.6);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.ai-topics-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+[data-theme="sepia"] .ai-quick-topics-bar,
+[data-theme="light"] .ai-quick-topics-bar {
+  background: #fdfaf3 !important;
+  border-bottom-color: rgba(176, 130, 16, 0.2) !important;
+}
+
+[data-theme="sepia"] .ai-topics-label,
+[data-theme="light"] .ai-topics-label {
+  color: #5e4a32 !important;
+}
+
+/* ==========================================================================
+   التفسير المقارن التحليلي الشامل متعدد الأقسام
+   (Comprehensive Multi-Section Tafsir Layout)
+   ========================================================================== */
+.tafsir-section {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.tafsir-section h4 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--gold-primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tafsir-section p {
+  font-size: 0.95rem;
+  line-height: 2;
+  margin: 0;
+  color: #e2e8f0;
+}
+
+[data-theme="sepia"] .tafsir-section,
+[data-theme="light"] .tafsir-section {
+  background: #fdfaf3 !important;
+  border: 1.5px solid rgba(176, 130, 16, 0.25) !important;
+  box-shadow: 0 2px 8px rgba(100, 70, 10, 0.04) !important;
+}
+
+[data-theme="sepia"] .tafsir-section h4,
+[data-theme="light"] .tafsir-section h4 {
+  color: #8c6306 !important;
+}
+
+[data-theme="sepia"] .tafsir-section p,
+[data-theme="light"] .tafsir-section p {
+  color: #1a1612 !important;
+  font-weight: 500 !important;
+}

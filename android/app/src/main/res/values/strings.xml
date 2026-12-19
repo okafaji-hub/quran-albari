@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">قرآن الباري</string>
+    <string name="title_activity_main">قرآن الباري</string>
+    <string name="package_name">com.quranalbari.app</string>
+    <string name="custom_url_scheme">com.quranalbari.app</string>
+</resources>

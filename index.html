@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>قرآن الباري - المصحف والتفسير الصوتي الذكي | Quran Albari</title>
+  
+  <!-- SEO & Social Meta -->
+  <meta name="description" content="تطبيق قرآن الباري (Quran Albari) - منصة قرآنية متكاملة تجمع بين المصحف الشريف بالرسم العثماني، التلاوات الخاشعة، تفاسير القرآن وعلومه، ومحرك التفسير الصوتي الذكي بالأحكام التجويدية.">
+  <meta name="application-name" content="قرآن الباري">
+  <meta name="apple-mobile-web-app-title" content="قرآن الباري">
+  <meta name="theme-color" content="#091322">
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png">
+
+  <!-- Google Fonts: Amiri Quran, Cairo, Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script>
+    // حظر الصوت المصري الداخلي للويندوز نهائياً لمنع نطق الجيم كافاً
+    if (window.speechSynthesis) {
+      window.speechSynthesis.speak = function() {
+        console.warn("BLOCKED: Windows Egyptian speech synthesis is permanently disabled.");
+      };
+      try { window.speechSynthesis.cancel(); } catch(e) {}
+    }
+  </script>
+
+  <!-- FontAwesome Icons (Local - No CDN Tracking Prevention Warnings) -->
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/quran.css">
+  <link rel="stylesheet" href="css/tafsir-ai.css">
+
+  <!-- Immediate Theme Persistence Handler -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('quran_theme');
+        if (t) {
+          document.documentElement.dataset.theme = t;
+          document.addEventListener('DOMContentLoaded', function() {
+            if (document.body) document.body.dataset.theme = t;
+          });
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Main Mobile-First Centered Container -->
+  <div class="app-container" id="app-root">
+
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        
+        <!-- Branding -->
+        <div class="brand-box" onclick="app.switchTab('quran')" title="قرآن الباري - المصحف والتفسير الصوتي الذكي | Quran Albari">
+          <div class="brand-emblem"><span class="brand-emblem-letter">ق</span></div>
+          <div class="brand-titles">
+            <h1 class="brand-quran-text">قرآن الباري</h1>
+          </div>
+        </div>
+
+        <!-- Header Actions: Screen Size Toggle & Theme -->
+        <div class="header-action-btns">
+          <button class="hdr-btn" id="btn-screen-toggle" title="تكبير / تصغير عرض الشاشة" onclick="app.toggleFullScreen()">
+            <i class="fas fa-expand"></i> توسيع الشاشة
+          </button>
+          <button class="hdr-btn" id="btn-theme-toggle" title="تبديل الوضع الليلي / النهاري" onclick="app.toggleTheme()">
+            <i class="fas fa-moon" id="theme-icon"></i>
+            <span id="theme-label">النهاري</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Sub Navigation Tabs (Sticky Top) with Smooth Navigation Arrows -->
+    <div class="sub-nav-wrapper">
+      <button class="nav-scroll-btn nav-scroll-right" onclick="app.scrollNavTabs('right')" title="تمرير لليمين" aria-label="تمرير التبويبات لليمين">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      <nav class="sub-nav-tabs" id="sub-nav-tabs">
+        <button class="nav-tab-pill active" data-view="quran" onclick="app.switchTab('quran')">
+          <i class="fas fa-quran"></i> المصحف الشريف
+        </button>
+        <button class="nav-tab-pill" data-view="jafari" onclick="app.switchTab('jafari')">
+          <i class="fas fa-book-open"></i> كتب التفاسير
+        </button>
+        <button class="nav-tab-pill" data-view="ai" onclick="app.switchTab('ai')">
+          <i class="fas fa-brain"></i> الذكاء الاصطناعي
+        </button>
+        <button class="nav-tab-pill" data-view="labs" onclick="app.switchTab('labs')">
+          <i class="fas fa-microphone-alt"></i> مدرب التلاوة
+        </button>
+        <button class="nav-tab-pill" data-view="bookmarks" onclick="app.switchTab('bookmarks')">
+          <i class="fas fa-bookmark"></i> العلامات
+        </button>
+      </nav>
+      <button class="nav-scroll-btn nav-scroll-left" onclick="app.scrollNavTabs('left')" title="تمرير لليسار" aria-label="تمرير التبويبات لليسار">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+    </div>
+
+    <!-- Main View Body (Fully Scrollable) -->
+    <main class="main-view-body">
+
+      <!-- ================================================================
+           TAB 1: المصحف الشريف والتلاوة المتزامنة (Phase 1)
+           ================================================================ -->
+      <section class="tab-view-section active" id="view-quran">
+        
+        <!-- Selector Toolbar & Mode Switcher -->
+        <div class="mushaf-toolbar">
+          <!-- قائمة طريقة العرض (بدون أيقونات ومصغر على قدر النص) -->
+          <div class="view-mode-select-box" title="طريقة العرض">
+            <select class="view-mode-select-dropdown compact" id="select-mushaf-view-mode" onchange="app.setMushafViewMode(this.value)">
+              <option value="page">صفحات المصحف</option>
+              <option value="verses">قائمة الآيات</option>
+            </select>
+            <i class="fas fa-chevron-down view-mode-select-arrow"></i>
+          </div>
+
+          <!-- قائمة إطارات المصحف الشريف الأصلية (5 نماذج تراثية عريقة) -->
+          <div class="view-mode-select-box compact-decor" id="decor-selector-wrap" title="اختر إطار وزخرفة المصحف الشريف">
+            <select class="view-mode-select-dropdown compact" id="select-mushaf-decorations" onchange="app.setMushafDecorations(this.value)">
+              <option value="medina" selected>مصحف المدينة الملكي</option>
+              <option value="royal-ottoman">تذهيب عثماني سلطاني</option>
+              <option value="andalusian">مصحف أندلسي مغربي</option>
+              <option value="safavid">طراز صفوي إيراني</option>
+              <option value="mamluk">مخطوط مملوكي دمشقي</option>
+              <option value="none">بدون إطار</option>
+            </select>
+            <i class="fas fa-chevron-down view-mode-select-arrow"></i>
+          </div>
+
+          <!-- حقل البحث الشامل في كامل القرآن الكريم ليشغل بقية المساحة -->
+          <div class="mushaf-search-box-wrap" id="mushaf-search-box-wrap" title="بحث في كامل القرآن الكريم">
+            <i class="fas fa-search mushaf-search-icon" onclick="app.onQuickSearch(document.getElementById('mushaf-quick-search').value, true)" style="cursor:pointer;" title="بحث شامل في القرآن"></i>
+            <form class="mushaf-search-form" onsubmit="event.preventDefault(); app.onQuickSearch(document.getElementById('mushaf-quick-search').value, true);" style="display:flex; flex:1; align-items:center; margin:0; padding:0;">
+              <input type="text" id="mushaf-quick-search" class="mushaf-search-input-inline" placeholder="بحث شامل في كل القرآن (آية أو كلمة)..." oninput="app.onQuickSearch(this.value, false)" onfocus="if(this.value.trim().length >= 2) app.onQuickSearch(this.value, true)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); app.onQuickSearch(this.value, true); }" autocomplete="off">
+            </form>
+            <button type="button" class="mushaf-search-clear-btn" id="btn-clear-quick-search" onclick="app.clearQuickSearch()" style="display:none;" title="مسح البحث">
+              <i class="fas fa-times"></i>
+            </button>
+            <div class="quick-search-results-dropdown" id="quick-search-results-dropdown" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Page View Navigation (Visible in 'page' mode) -->
+        <div class="mushaf-page-nav-bar" id="page-nav-bar">
+          <div class="page-nav-center-info">
+            <div class="page-surah-select-wrap">
+              <i class="fas fa-quran text-gold"></i>
+              <select class="page-surah-select-inline" id="surah-selector" onchange="app.onSurahSelectorChange(this.value)"></select>
+            </div>
+            <div class="page-select-wrapper">
+              <span class="page-label-txt">صفحة</span>
+              <select class="page-num-select" id="mushaf-page-select" onchange="app.goToMushafPage(this.value)"></select>
+              <span class="page-label-txt">من 604</span>
+            </div>
+            <button type="button" class="page-nav-details-btn" id="btn-page-surah-details" onclick="app.openSurahDetailsModal()" title="تفاصيل وفضائل السورة">
+              <i class="fas fa-info-circle text-gold"></i>
+              <span>تفاصيل</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Basmalah (Only used in verse list mode when appropriate) -->
+        <div class="compact-basmalah" id="basmalah-container" style="display:none;">
+          <div class="compact-basmalah-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        </div>
+
+        <!-- Verses / Page Container -->
+        <div class="mushaf-page-container" id="mushaf-display-container">
+          <!-- Mode 1: Genuine Mushaf Page Sheet مع الزخارف والأركان المذهبة -->
+          <div class="mushaf-page-sheet with-decorations decor-medina" id="mushaf-page-sheet">
+            <!-- أركان وشمسيات الإطار المذهب التراثي الأصيل -->
+            <div class="mushaf-corner-decor corner-top-right" aria-hidden="true"></div>
+            <div class="mushaf-corner-decor corner-top-left" aria-hidden="true"></div>
+            <div class="mushaf-corner-decor corner-bottom-right" aria-hidden="true"></div>
+            <div class="mushaf-corner-decor corner-bottom-left" aria-hidden="true"></div>
+            <div class="mushaf-side-decor side-right" aria-hidden="true"></div>
+            <div class="mushaf-side-decor side-left" aria-hidden="true"></div>
+
+            <!-- Authentic Manuscript Header Band (Inside Page) مع أزرار التقليب المتوازية أفقياً -->
+            <div class="mushaf-page-ornate-header" id="mushaf-page-ornate-header">
+              <button type="button" class="sheet-corner-nav-btn right" onclick="app.prevMushafPage()" title="الصفحة السابقة">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              <span class="mushaf-ornate-header-juz" id="mushaf-header-juz">الجزء ١</span>
+              <span class="mushaf-ornate-header-center">۞ المصحف الشريف ۞</span>
+              <span class="mushaf-ornate-header-surah" id="mushaf-header-surah">سورة الفاتحة</span>
+              <button type="button" class="sheet-corner-nav-btn left" onclick="app.nextMushafPage()" title="الصفحة التالية">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+            </div>
+
+            <!-- Verse Flow Inner Content -->
+            <div class="mushaf-page-inner-content" id="mushaf-page-content">
+              <!-- Rendered dynamically via app.renderMushafPage() -->
+            </div>
+
+            <!-- Authentic Manuscript Footer Band (Inside Page) -->
+            <div class="mushaf-page-ornate-footer" id="mushaf-page-ornate-footer">
+              <div class="mushaf-ornate-page-num" id="mushaf-page-num-display">
+                <span class="ornate-wing right">❧</span>
+                <span class="ornate-num" id="mushaf-footer-page-val">١</span>
+                <span class="ornate-wing left">☙</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Mode 2: Clean Verses List -->
+          <div class="verses-flow-list" id="verses-container" style="display:none;">
+            <!-- Verses loaded dynamically via app.js -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================
+           TAB 2: علوم وتفاسير أهل البيت (ع) (Phase 2)
+           ================================================================ -->
+      <!-- ================================================================
+           TAB 2: مكتبة كتب التفاسير والعلوم القرآنية (Phase 2)
+           ================================================================ -->
+      <section class="tab-view-section" id="view-jafari">
+        
+        <!-- Header Banner -->
+        <div class="glass-box" style="text-align:center;">
+          <h2 style="color:var(--gold-light); font-size:1.35rem; margin-bottom:6px;">
+            <i class="fas fa-book-reader text-gold"></i> مكتبة أمهات كتب التفاسير القرآنية
+          </h2>
+          <p style="color:#cbd5e1; font-size:0.86rem; line-height:1.7;">
+            تصفح وقراءة أمهات كتب التفسير المعتمدة لكافة سور وآيات الذكر الحكيم، بمقارنة تحليلية دقيقة تجمع بين مناهج التفسير الروائي والعقلي والتربوي.
+          </p>
+        </div>
+
+        <!-- Section: Cards for the 5 Major Books of Tafsir -->
+        <div class="tafsir-books-grid" id="tafsir-books-showcase">
+          <!-- 1. Al-Mizan -->
+          <div class="glass-box tafsir-book-card" onclick="app.selectTafsirBook('mizan')">
+            <div class="book-card-header">
+              <span class="book-badge" style="background:rgba(212,175,55,0.15); color:var(--gold-light); border-color:var(--gold-primary);">📖 20 مجلداً</span>
+              <span class="book-method">تفسير القرآن بالقرآن</span>
+            </div>
+            <h3 class="book-title">تفسير الميزان في تفسير القرآن</h3>
+            <div class="book-author"><i class="fas fa-user-edit text-gold"></i> العلامة السيد محمد حسين الطباطبائي (قدس)</div>
+            <p class="book-summary">أعظم تفسير تحليلي فلسفي وعقلي معاصر، يستنطق الآيات بالآيات، ويعالج المسائل الفكرية والعقائدية والاجتماعية بأرقى برهان.</p>
+            <button class="action-pill-btn btn-tafsir" style="width:100%; justify-content:center; margin-top:8px;">
+              <i class="fas fa-book-open"></i> تصفح وقراءة الميزان
+            </button>
+          </div>
+
+          <!-- 2. Al-Amthal -->
+          <div class="glass-box tafsir-book-card" onclick="app.selectTafsirBook('amthal')">
+            <div class="book-card-header">
+              <span class="book-badge" style="background:rgba(16,185,129,0.15); color:#34d399; border-color:rgba(16,185,129,0.4);">📗 20 مجلداً</span>
+              <span class="book-method">تربوي واجتماعي معاصر</span>
+            </div>
+            <h3 class="book-title">التفسير الأمثل في كتاب الله المنزل</h3>
+            <div class="book-author"><i class="fas fa-user-edit text-gold"></i> المرجع الديني الشيخ ناصر مكارم الشيرازي</div>
+            <p class="book-summary">تفسير عصري ميسر صيغ بلغة حيّة وسلسة تناسب كل باحث، يركز على التطبيقات التربوية، بناء المجتمع، وتزكية النفس.</p>
+            <button class="action-pill-btn btn-tafsir" style="width:100%; justify-content:center; margin-top:8px;">
+              <i class="fas fa-book-open"></i> تصفح وقراءة الأمثل
+            </button>
+          </div>
+
+          <!-- 3. Al-Burhan -->
+          <div class="glass-box tafsir-book-card" onclick="app.selectTafsirBook('burhan')">
+            <div class="book-card-header">
+              <span class="book-badge" style="background:rgba(59,130,246,0.15); color:#60a5fa; border-color:rgba(59,130,246,0.4);">📙 جامع الروايات</span>
+              <span class="book-method">التفسير الروائي المسند</span>
+            </div>
+            <h3 class="book-title">تفسير البرهان في تفسير القرآن</h3>
+            <div class="book-author"><i class="fas fa-user-edit text-gold"></i> المحدث السيد هاشم البحراني (رحمه الله)</div>
+            <p class="book-summary">الموسوعة الروائية الكبرى التي تجمع كل ما ورد عن النبي الأعظم (ص) وأئمة أهل البيت (ع) في بطون الآيات وأسباب النزول.</p>
+            <button class="action-pill-btn btn-tafsir" style="width:100%; justify-content:center; margin-top:8px;">
+              <i class="fas fa-book-open"></i> تصفح وقراءة البرهان
+            </button>
+          </div>
+
+          <!-- 4. Noor Al-Thaqalayn -->
+          <div class="glass-box tafsir-book-card" onclick="app.selectTafsirBook('thaqalayn')">
+            <div class="book-card-header">
+              <span class="book-badge" style="background:rgba(168,85,247,0.15); color:#c084fc; border-color:rgba(168,85,247,0.4);">📕 موسوعة الأحاديث</span>
+              <span class="book-method">أحاديث الثقلين</span>
+            </div>
+            <h3 class="book-title">تفسير نور الثقلين</h3>
+            <div class="book-author"><i class="fas fa-user-edit text-gold"></i> المحدث الشيخ عبد علي بن جمعة العروسي الحويزي</div>
+            <p class="book-summary">جامع الأحاديث الشريفة المتصلة بآيات الأحكام، فضائل السور، العقائد، والآداب القرآنية بأسانيد معتبرة.</p>
+            <button class="action-pill-btn btn-tafsir" style="width:100%; justify-content:center; margin-top:8px;">
+              <i class="fas fa-book-open"></i> تصفح وقراءة نور الثقلين
+            </button>
+          </div>
+
+          <!-- 5. Majma' Al-Bayan -->
+          <div class="glass-box tafsir-book-card" onclick="app.selectTafsirBook('majma')">
+            <div class="book-card-header">
+              <span class="book-badge" style="background:rgba(234,179,8,0.15); color:#facc15; border-color:rgba(234,179,8,0.4);">📓 عمدة التفاسير</span>
+              <span class="book-method">اللغة والإعراب والمعاني</span>
+            </div>
+            <h3 class="book-title">مجمع البيان لعلوم القرآن</h3>
+            <div class="book-author"><i class="fas fa-user-edit text-gold"></i> أمين الإسلام الشيخ أبو علي الفضل بن الحسن الطبرسي</div>
+            <p class="book-summary">المرجع الجامع في لغة القرآن، أوجه الإعراب، القراءات، النظم، المعاني، وأسباب النزول المجمع عليه بين علماء الأمة.</p>
+            <button class="action-pill-btn btn-tafsir" style="width:100%; justify-content:center; margin-top:8px;">
+              <i class="fas fa-book-open"></i> تصفح وقراءة مجمع البيان
+            </button>
+          </div>
+        </div>
+
+        <!-- Section: Interactive Direct Tafsir Reader -->
+        <div class="glass-box" id="direct-tafsir-reader-box" style="margin-top:16px; border:2px solid var(--gold-primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h3 style="color:var(--gold-light); font-size:1.15rem; display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-book-reader text-gold"></i>
+              <span>القارئ التفاعلي لكتب التفسير</span>
+            </h3>
+            <span class="compact-pill" id="current-tafsir-book-badge" style="color:var(--gold-light); border-color:var(--gold-primary);">
+              تفسير الميزان للطباطبائي
+            </span>
+          </div>
+
+          <!-- Controls: Select Book, Surah, Ayah -->
+          <div class="tafsir-reader-controls">
+            <div class="t-control-group book-group">
+              <label>الكتاب المختار:</label>
+              <select class="mushaf-select" id="reader-book-select" onchange="app.onReaderBookChange(this.value)">
+                <option value="mizan">تفسير الميزان - السيد الطباطبائي</option>
+                <option value="amthal">التفسير الأمثل - الشيخ مكارم الشيرازي</option>
+                <option value="burhan">تفسير البرهان - السيد هاشم البحراني</option>
+                <option value="thaqalayn">تفسير نور الثقلين - الشيخ الحويزي</option>
+                <option value="majma">مجمع البيان - الشيخ الطبرسي</option>
+                <option value="fiqh">الأحكام الفقهية والتدبرية</option>
+              </select>
+            </div>
+
+            <div class="t-control-group surah-group">
+              <label>السورة:</label>
+              <select class="mushaf-select" id="reader-surah-select" onchange="app.onReaderSurahChange(this.value)"></select>
+            </div>
+
+            <div class="t-control-group ayah-group">
+              <label>الآية:</label>
+              <div class="reader-ayah-stepper-box">
+                <button type="button" class="ayah-stepper-btn prev" onclick="app.readerPrevAyah()" title="الآية السابقة">
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+                <select class="ayah-stepper-select" id="reader-ayah-select" onchange="app.onReaderAyahChange(this.value)"></select>
+                <button type="button" class="ayah-stepper-btn next" onclick="app.readerNextAyah()" title="الآية التالية">
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ayah Quranic Text Box -->
+          <div class="reader-ayah-box">
+            <div class="tafsir-passage-notice-banner" id="reader-passage-notice" style="display:none; margin-bottom:12px;"></div>
+            <div class="reader-ayah-quran" id="reader-ayah-text">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+            <div class="reader-ayah-meta" id="reader-ayah-meta">سورة الفاتحة - الآية 1</div>
+          </div>
+
+          <!-- Quick Book Switcher Tabs -->
+          <div class="reader-book-tabs">
+            <button class="r-book-tab active" data-bkey="mizan" onclick="app.selectTafsirBook('mizan')">الميزان</button>
+            <button class="r-book-tab" data-bkey="amthal" onclick="app.selectTafsirBook('amthal')">الأمثل</button>
+            <button class="r-book-tab" data-bkey="burhan" onclick="app.selectTafsirBook('burhan')">البرهان</button>
+            <button class="r-book-tab" data-bkey="thaqalayn" onclick="app.selectTafsirBook('thaqalayn')">نور الثقلين</button>
+            <button class="r-book-tab" data-bkey="majma" onclick="app.selectTafsirBook('majma')">مجمع البيان</button>
+            <button class="r-book-tab" data-bkey="fiqh" onclick="app.selectTafsirBook('fiqh')">أحكام وفقه</button>
+          </div>
+
+          <!-- Tafsir Body Content -->
+          <div class="reader-tafsir-body" id="reader-tafsir-content">
+            <!-- Loaded dynamically -->
+          </div>
+
+          <!-- Reader Audio Progress Bar (شريط التقدم الصوتي للتفسير مع أدوات التحكم) -->
+          <div class="reader-audio-progress-bar" id="reader-audio-progress-bar" style="display:none;">
+            <div class="reader-audio-progress-header">
+              <span class="reader-audio-label"><i class="fas fa-headphones text-gold"></i> استوديو التفسير الصوتي</span>
+              <div class="reader-audio-times">
+                <span id="reader-audio-current-time" class="time-cur">00:00</span>
+                <span class="time-sep">/</span>
+                <span id="reader-audio-total-time" class="time-tot">--:--</span>
+              </div>
+            </div>
+            <div class="reader-audio-slider-wrap" id="reader-audio-slider-wrap" onclick="app.seekReaderAudio(event)" title="انقر أو اسحب لتقديم أو ترجيع الصوت">
+              <div class="reader-audio-slider-track">
+                <div class="reader-audio-slider-fill" id="reader-audio-slider-fill"></div>
+                <div class="reader-audio-slider-thumb" id="reader-audio-slider-thumb"></div>
+              </div>
+            </div>
+            <!-- أزرار التحكم السريع: التقديم والتأخير وإعادة الاستماع والإيقاف المؤقت -->
+            <div class="reader-audio-controls-row">
+              <div class="audio-ctrl-btns-group">
+                <button type="button" class="audio-skip-pill" onclick="app.skipReaderAudio(-10)" title="ترجيع 10 ثوانٍ للخلف">
+                  <i class="fas fa-undo"></i> 10ث-
+                </button>
+                <button type="button" class="audio-skip-pill" onclick="app.skipReaderAudio(-5)" title="ترجيع 5 ثوانٍ للخلف">
+                  <i class="fas fa-backward"></i> 5ث-
+                </button>
+                <button type="button" class="audio-skip-pill play-pause-btn" id="reader-audio-play-pause-btn" onclick="app.togglePauseReaderAudio()" title="إيقاف مؤقت / استئناف">
+                  <i class="fas fa-pause"></i> إيقاف مؤقت
+                </button>
+                <button type="button" class="audio-skip-pill primary" onclick="app.restartReaderAudio()" title="إعادة الاستماع من البداية">
+                  <i class="fas fa-redo-alt"></i> البداية
+                </button>
+                <button type="button" class="audio-skip-pill" onclick="app.skipReaderAudio(5)" title="تقديم 5 ثوانٍ للأمام">
+                  5ث+ <i class="fas fa-forward"></i>
+                </button>
+                <button type="button" class="audio-skip-pill" onclick="app.skipReaderAudio(10)" title="تقديم 10 ثوانٍ للأمام">
+                  10ث+ <i class="fas fa-redo"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions: Listen Audio / Open in Mushaf -->
+          <div class="reader-actions-row">
+            <button class="action-pill-btn btn-tafsir" id="btn-reader-listen" onclick="app.toggleReaderAudioTafsir()">
+              <i class="fas fa-volume-up"></i> استماع للتفسير صوتياً (صوت استوديو بشري)
+            </button>
+            <button class="action-pill-btn" onclick="app.goToMushafAyah()">
+              <i class="fas fa-quran text-gold"></i> عرض الآية في المصحف الشريف
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Specialized Wilayah & Quran Sciences Grid -->
+        <h3 style="color:var(--gold-light); font-size:1.15rem; margin:22px 0 10px 0; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-star text-gold"></i>
+          <span>محطات تفسيرية كبرى وأسباب النزول</span>
+        </h3>
+        <div id="jafari-sciences-grid"></div>
+
+        <!-- Fiqh: Sajdah Azayim -->
+        <div class="glass-box" style="margin-top:14px;">
+          <h3 style="color:var(--gold-light); font-size:1.05rem; margin-bottom:8px;">
+            <i class="fas fa-mosque text-gold"></i> سجدات التلاوة الواجبة (العزائم الأربعة)
+          </h3>
+          <p style="color:#cbd5e1; font-size:0.82rem; margin-bottom:10px;">
+            تجب السجدة فوراً عند سماع أو قراءة هذه الآيات الأربعة فقط بنص الفقه الجعفري:
+          </p>
+          <ul style="color:#f8fafc; font-size:0.85rem; line-height:1.9; padding-right:18px;">
+            <li>1. سورة السجدة (الآية 15)</li>
+            <li>2. سورة فصلت (الآية 37)</li>
+            <li>3. سورة النجم (الآية 62) ۩</li>
+            <li>4. سورة العلق (الآية 19) ۩</li>
+          </ul>
+        </div>
+
+        <!-- Duas Container -->
+        <div id="jafari-duas-container"></div>
+
+      </section>
+
+      <!-- ================================================================
+           TAB 3: ماكنة الذكاء الاصطناعي القرآنية والتدبر (Phase 3 - Unified AI & Semantic Search)
+           ================================================================ -->
+      <section class="tab-view-section" id="view-ai">
+        
+        <!-- Interactive Unified AI Quranic Assistant & Semantic Discovery -->
+        <div class="glass-box ai-chat-card" style="padding:0; overflow:hidden;">
+          <div class="ai-chat-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="brand-emblem" style="width:34px; height:34px; font-size:1.1rem;">🤖</div>
+              <div>
+                <strong class="ai-chat-title" style="font-size:1.05rem;">مساعد القرآن الذكي للتدبر والبحث الدلالي</strong>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">ابحث بالمعنى والفكرة أو اسأل عن أسباب النزول والتفاسير المقارنة</div>
+              </div>
+            </div>
+            <button class="action-pill-btn" onclick="app.resetAIChat()" title="مسح المحادثة وبدء حوار جديد">
+              <i class="fas fa-trash-alt"></i> محادثة جديدة
+            </button>
+          </div>
+
+          <!-- Top Search & Prompt Bar (البحث في الأعلى مباشرة لسهولة الوصول) -->
+          <div class="ai-chat-top-search" style="padding:10px 14px; background:rgba(212,175,55,0.07); border-bottom:1px solid var(--card-border); display:flex; gap:8px; align-items:center;">
+            <input type="text" id="ai-chat-input" class="mushaf-search-input" style="flex:1; width:auto; height:44px; font-size:0.95rem; border:1.5px solid rgba(212,175,55,0.4); border-radius:10px; padding:0 14px; background:var(--card-bg, rgba(15,23,42,0.6)); color:var(--text-main);" placeholder="اكتب فكرة بالمعنى أو سؤالاً قرآنياً (مثال: بر الوالدين، الصبر، الجنة والنار)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); app.submitAIChat(); }">
+            <button class="action-pill-btn btn-tafsir" id="ai-chat-send" onclick="app.submitAIChat()" style="height:44px; padding:0 20px; border-radius:10px; font-weight:700; font-size:0.92rem; display:flex; align-items:center; gap:6px; cursor:pointer;" title="بحث واستكشاف">
+              <i class="fas fa-search"></i> بحث
+            </button>
+          </div>
+
+          <!-- Quick Topics Dropdown Bar (قائمة منسدلة شاملة تضم أكثر من 30 موضوعاً قرآنياً) -->
+          <div class="ai-quick-topics-bar" style="border-bottom:1px solid var(--card-border); padding:8px 14px; display:flex; align-items:center; gap:10px; background:rgba(212,175,55,0.04); flex-wrap:wrap;">
+            <label for="ai-topics-dropdown" style="font-size:0.86rem; color:var(--gold-primary); font-weight:bold; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+              <i class="fas fa-layer-group text-gold"></i>مقترحات:
+            </label>
+            <select id="ai-topics-dropdown" class="mushaf-select" style="flex:1; min-width:240px; height:38px; font-size:0.88rem; border-radius:8px; border:1px solid rgba(212,175,55,0.35); background:var(--card-bg, #0f172a); color:var(--text-main); padding:0 12px; cursor:pointer;" onchange="if(this.value){ app.sendAITopicQuery(this.value); this.selectedIndex = 0; }">
+              <option value="">-- اضغط لاختيار موضوع قرآني شامل (أكثر من 30 موضوعاً) --</option>
+              
+              <optgroup label="🌟 1. العقيدة وأهل البيت (عليهم السلام)">
+                <option value="الولاية وأهل البيت في القرآن">الولاية وأهل البيت (ع) في القرآن الكريم</option>
+                <option value="آية التطهير وعصمة أهل البيت">آية التطهير وعصمة أصحاب الكساء (الأحزاب: 33)</option>
+                <option value="آية الولاية والتصدق بالخاتم">آية الولاية في من تصدق بخاتمه وهو راكع (المائدة: 55)</option>
+                <option value="آية التبليغ ويوم الغدير">آية التبليغ وبيعة يوم الغدير الأغر (المائدة: 67)</option>
+                <option value="آية المباهلة وفضل العترة">آية المباهلة وإثبات فضل العترة الطاهرة (آل عمران: 61)</option>
+                <option value="آية المودة في القربى">آية المودة في القربى وأجر الرسالة (الشورى: 23)</option>
+                <option value="آية إكمال الدين ورضا الرب">آية إكمال الدين وإتمام النعمة (المائدة: 3)</option>
+              </optgroup>
+
+              <optgroup label="👨‍👩‍👧‍👦 2. الأسرة والأخلاق والمعاملات">
+                <option value="بر الوالدين وحقوقهما">بر الوالدين وحقوقهما وأدعية الأنبياء لهما</option>
+                <option value="حقوق الأم ومعاناة الحمل والفصال">حقوق الأم وتفصيل مشقة الحمل والفصال في القرآن</option>
+                <option value="صلة الرحم وحقوق الأقربين">صلة الرحم والتحذير من قطيعتها</option>
+                <option value="الأسرة الصالحة وتربية الأولاد">الأسرة الصالحة، الزواج، وتربية الذرية</option>
+                <option value="كظم الغيظ والعفو عن الناس">كظم الغيظ، العفو، ولين الجانب</option>
+                <option value="الصدق والأمانة والوفاء بالعهد">الصدق، الأمانة، والوفاء بالعهود</option>
+                <option value="النهي عن الغيبة والنميمة والتجسس">النهي عن الغيبة، النميمة، سوء الظن، والتجسس</option>
+              </optgroup>
+
+              <optgroup label="🌿 3. السكينة والروحانيات وتفريج الهموم">
+                <option value="الصبر وتفريج الكروب والهموم">الصبر، السكينة، والبشارة باليسر بعد العسر</option>
+                <option value="علاج ضيق الصدر والحزن بالقرآن">علاج ضيق الصدر وطمأنينة القلب بذكر الله</option>
+                <option value="التوبة والاستغفار وسعة رحمة الله">التوبة، الاستغفار، وعدم القنوط من رحمة الله</option>
+                <option value="التوكل على الله وتفويض الأمور">التوكل على الله وحسن الظن به واليقين بكفايته</option>
+                <option value="الخشوع في الصلاة والارتباط بالله">الخشوع في الصلاة وقيام الليل ومناجاة السحر</option>
+                <option value="آيات الشفاء والسكينة والاستعاذة">آيات الشفاء، الاستشفاء، ودفع وساوس الشيطان</option>
+              </optgroup>
+
+              <optgroup label="🌺 4. المعاد واليوم الآخر ومصير الدارين">
+                <option value="الجنة والنار ومصير الدارين">الجنة والنار وحقيقة الفوز والشقاء</option>
+                <option value="أوصاف الجنة ونعيم أهل التقوى">أوصاف الجنة ونعيمها الدائم ورضوان الله</option>
+                <option value="أهوال يوم القيامة والميزان والحساب">أهوال يوم القيامة، الميزان، وعرصات الحساب</option>
+                <option value="النفس المطمئنة والرجوع إلى الله">النفس المطمئنة والبشارة بالخلود في جنات النعيم</option>
+                <option value="الندم والتفريط يوم القيامة">التحذير من الغفلة وعاقبة التفريط والتكذيب</option>
+              </optgroup>
+
+              <optgroup label="⚖️ 5. العدل والمجتمع والسنن الإلهية">
+                <option value="العدل والإنصاف ومحاربة الظلم">العدل، القسط، والتحذير من الظلم والاستبداد</option>
+                <option value="الإنفاق والصدقة وإطعام المساكين">الإنفاق في سبيل الله، الصدقة، ومواساة الفقراء</option>
+                <option value="نصرة المستضعفين ومقاومة الاستكبار">نصرة المستضعفين في الأرض والوعد الإلهي بوراثتهم</option>
+                <option value="سنن الله في الأمم وتاريخ الصالحين">سنن الله التاريخية في بقاء الحق وزوال الباطل</option>
+                <option value="الأمر بالمعروف والنهي عن المنكر">الأمر بالمعروف، النهي عن المنكر، والإصلاح</option>
+              </optgroup>
+
+              <optgroup label="📖 6. أحكام الفقه والتلاوة والأدعية القرآنية">
+                <option value="أدعية الأنبياء المستجابة في القرآن">أدعية الأنبياء المستجابة وتضرعاتهم في الشدائد</option>
+                <option value="أحكام سجدات التلاوة والعزائم">سجدات التلاوة الأربع الواجبة والمستحبة في الفقه</option>
+                <option value="فضائل قراءة السور وثواب تلاوتها">فضائل السور وثواب تلاوتها بروايات أهل البيت (ع)</option>
+                <option value="أحكام الوصية والميراث والحقوق">أحكام الوصية، التركات، والحقوق المالية</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Sticky Professional Results Header Bar (ثابت في الأعلى باحترافية تامة) -->
+          <div id="ai-sticky-results-header" style="display:none; border-bottom:1.5px solid rgba(212,175,55,0.35); padding:10px 14px; background:rgba(15,23,42,0.96); backdrop-filter:blur(12px); box-shadow:0 4px 15px rgba(0,0,0,0.25);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:0.95rem; font-weight:800; color:var(--gold-light);">
+                  <i class="fas fa-search-plus text-gold"></i> نتائج البحث:
+                </span>
+                <span id="ai-sticky-count-badge" style="background:linear-gradient(135deg, #d4af37, #b8860b); color:#ffffff; font-weight:bold; font-size:0.86rem; padding:3px 12px; border-radius:18px; box-shadow:0 2px 6px rgba(212,175,55,0.35);">
+                  0 آية كريمة
+                </span>
+                <span id="ai-sticky-meta-sub" style="font-size:0.78rem; color:#94a3b8;"></span>
+              </div>
+              <button type="button" class="action-pill-btn" id="ai-sticky-copy-btn" onclick="app.copyCurrentSearchResearch()" style="background:rgba(212,175,55,0.14); border:1px solid var(--gold-primary); font-size:0.76rem; padding:4px 12px; height:auto; cursor:pointer;" title="نسخ كامل الشواهد القرآنية بتوثيق علمي جاهز">
+                <i class="fas fa-copy text-gold"></i> نسخ التوثيق العلمي
+              </button>
+            </div>
+            <!-- Sticky Filter Chips Bar -->
+            <div id="ai-sticky-filter-chips" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;"></div>
+          </div>
+
+          <!-- Messages Container (مساحة مريحة وممتدة عمودياً وأفقياً) -->
+          <div class="ai-messages-list" id="ai-chat-messages" style="min-height:480px; max-height:78vh; padding:16px; overflow-y:auto;">
+            <div class="chat-bubble ai" style="font-size:0.92rem; line-height:1.8;">
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-weight:bold; color:var(--gold-primary);">
+                <i class="fas fa-robot"></i> السلام عليكم ورحمة الله وبركاته
+              </div>
+              أهلاً بك في <strong>مساعد القرآن الذكي للتدبر والبحث الدلالي</strong>.<br>
+              يمكنك البحث بالأفكار والمعاني (مثال: <em>"بر الوالدين"</em>، <em>"آيات الصبر عند الشدائد"</em>، <em>"الآيات النازلة في أمير المؤمنين عليه السلام"</em>)، أو السؤال عن تفسير أي آية بحسب مدرسة أهل البيت (الميزان، الأمثل، والبرهان).<br>
+              <span style="font-size:0.84rem; color:var(--text-muted); display:inline-block; margin-top:6px;">اكتب في شريط البحث أعلاه أو اضغط على أحد المقترحات السريعة:</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================
+           TAB 4: مدرب التلاوة الصوتي والمختبر (Phase 4)
+           ================================================================ -->
+      <section class="tab-view-section" id="view-labs">
+        
+        <!-- 1. Voice Recitation Practice (Single-Screen In-Lab Navigation) -->
+        <div class="glass-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <h3 style="color:var(--gold-light); font-size:1.1rem; margin:0;">
+              <i class="fas fa-microphone-alt text-gold"></i> مدرب النطق الصوتي وتصحيح التلاوة
+            </h3>
+            <span class="brand-tag" style="font-size:0.65rem;">
+              <i class="fas fa-check-circle"></i> معالجة اللام الشمسية واللفظ
+            </span>
+          </div>
+
+          <!-- In-Lab Navigation Toolbar (شريط أدوات متناسق الارتفاع) -->
+          <div class="lab-nav-toolbar">
+            
+            <div class="lab-nav-selects-group">
+              <select class="mushaf-select lab-nav-control lab-nav-select" id="voice-surah-select" onchange="quranLabs.onSurahSelectChange(this.value)"></select>
+              <select class="mushaf-select lab-nav-control lab-nav-select" id="voice-ayah-select" onchange="quranLabs.onAyahSelectChange(this.value)"></select>
+            </div>
+
+            <div class="lab-nav-btns-group">
+              <button type="button" class="action-pill-btn lab-nav-control lab-nav-btn" title="الآية السابقة" onclick="quranLabs.prevTestAyah()">
+                <i class="fas fa-step-forward"></i> السابقة
+              </button>
+              <button type="button" class="action-pill-btn btn-tafsir lab-nav-control lab-nav-btn" title="استماع للآية" onclick="quranLabs.listenTargetAyah()">
+                <i class="fas fa-volume-up"></i> استماع
+              </button>
+              <button type="button" class="action-pill-btn lab-nav-control lab-nav-btn" title="الآية التالية" onclick="quranLabs.nextTestAyah()">
+                التالية <i class="fas fa-step-backward"></i>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Target Ayah Display -->
+          <div class="lab-target-meta-row">
+            <span id="voice-test-meta-badge" class="lab-meta-badge"><i class="fas fa-quran"></i> سورة الفاتحة - الآية 1</span>
+            <label class="lab-auto-advance-label">
+              <input type="checkbox" id="voice-auto-advance" checked style="accent-color:var(--emerald-accent);">
+              الانتقال التلقائي للآية التالية
+            </label>
+          </div>
+
+          <div class="lab-ayah-target-box" id="voice-test-target-text">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </div>
+
+          <!-- Microphone Button -->
+          <div style="text-align:center;">
+            <button class="mic-action-btn" id="mic-record-btn" style="width:65px; height:65px; font-size:1.6rem; margin:10px 0;" onclick="quranLabs.toggleVoiceTest()" title="بدء / إيقاف التسجيل الصوتي">
+              <i class="fas fa-microphone"></i>
+            </button>
+            <div id="mic-status-label" class="lab-mic-status-label">
+              اضغط على الميكروفون وتلُ الآية بصوتك الكريم
+            </div>
+            <div style="margin-top: 10px; display: flex; justify-content: center; gap: 8px;">
+              <button type="button" class="action-pill-btn btn-tafsir" onclick="quranLabs.simulateSampleRecitation()" style="font-size:0.85rem; padding:5px 14px; border-radius:20px;">
+                <i class="fas fa-magic text-gold"></i> تجربة تقييم تلاوة نموذجية
+              </button>
+            </div>
+          </div>
+
+          <div class="recognized-words-display" id="voice-result-box">
+            نتائج مطابقة الكلمات وتدقيق مخارج الحروف واللام الشمسية ستظهر هنا فور البدء بالتلاوة.
+          </div>
+        </div>
+
+        <!-- 2. Spaced Repetition Memorizer -->
+        <div class="glass-box">
+          <h3 class="lab-card-title">
+            <i class="fas fa-brain text-gold"></i> مثبت الحفظ الذكي (إخفاء الكلمات)
+          </h3>
+          <p class="lab-card-sub">
+            اضغط على الكلمة المظللة لكشفها وتثبيت حفظ الآية في الذاكرة:
+          </p>
+          <div class="memorize-flashcard">
+            <div class="card-ayah-hidden" id="memorize-card-content"></div>
+            <div style="display:flex; gap:6px;">
+              <button class="action-pill-btn lab-nav-control" onclick="quranLabs.revealAllWords()"><i class="fas fa-eye"></i> كشف الكلمات</button>
+              <button class="action-pill-btn btn-tafsir lab-nav-control" onclick="if(app.currentSurahData) quranLabs.setupMemorizeCard(app.currentSurahData.ayahs[Math.floor(Math.random()*app.currentSurahData.ayahs.length)].text)"><i class="fas fa-random"></i> آية أخرى</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Surah Concept Map -->
+        <div class="glass-box">
+          <h3 style="color:var(--gold-light); font-size:1.05rem; margin-bottom:6px;">
+            <i class="fas fa-project-diagram text-gold"></i> الخريطة الموضوعية للسورة
+          </h3>
+          <div id="concept-map-container"></div>
+        </div>
+
+        <!-- 4. Smart Khatma Planner -->
+        <div class="glass-box">
+          <h3 style="color:var(--gold-light); font-size:1.05rem; margin-bottom:6px;">
+            <i class="fas fa-calendar-check text-gold"></i> مخطط الختمات القرآنية
+          </h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="action-pill-btn" onclick="quranLabs.calculateKhatma(7)">أسبوع</button>
+            <button class="action-pill-btn" onclick="quranLabs.calculateKhatma(14)">أسبوعان</button>
+            <button class="action-pill-btn btn-tafsir" onclick="quranLabs.calculateKhatma(30)">شهر</button>
+            <button class="action-pill-btn" onclick="quranLabs.calculateKhatma(40)">أربعينية</button>
+          </div>
+          <div id="khatma-result-box"></div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================
+           TAB 5: العلامات المرجعية والمزامنة السحابية (Bookmarks & Cloud Sync)
+           ================================================================ -->
+      <section class="tab-view-section" id="view-bookmarks">
+        
+        <!-- بطاقة المزامنة السحابية عبر البريد الإلكتروني -->
+        <div class="glass-box cloud-sync-card">
+          <div class="cloud-sync-header">
+            <h3 class="cloud-sync-title">
+              <i class="fas fa-cloud-upload-alt text-gold"></i> المزامنة السحابية وحفظ القراءة
+            </h3>
+            <span class="cloud-sync-security"><i class="fas fa-shield-alt text-gold"></i> استرجاع آمن للبيانات</span>
+          </div>
+          <p class="cloud-sync-desc">
+            سجّل بريدك الإلكتروني هنا لحفظ كافة علاماتك وموضع آخر آية وصفحة توقفت عندها. إذا تم مسح البرنامج أو قمت بتغيير جهازك، يكفيك كتابة بريدك والضغط على <strong>استرجاع</strong> لتعود بياناتك فوراً.
+          </p>
+          <div class="cloud-sync-input-row">
+            <div class="cloud-sync-input-wrap">
+              <i class="fas fa-envelope cloud-sync-icon text-gold"></i>
+              <input type="email" id="cloud-sync-email" placeholder="أدخل بريدك الإلكتروني (example@mail.com)..." class="cloud-sync-input">
+            </div>
+            <div class="cloud-sync-btns-wrap">
+              <button type="button" class="action-pill-btn btn-tafsir sync-action-btn" onclick="app.syncCloudBookmarks()" title="حفظ ومزامنة كافة العلامات وموضع القراءة سحابياً">
+                <i class="fas fa-cloud-upload-alt"></i> حفظ ومزامنة سحابية
+              </button>
+              <button type="button" class="action-pill-btn sync-action-btn" onclick="app.restoreCloudBookmarks()" title="استرجاع البيانات المحفوظة بهذا البريد">
+                <i class="fas fa-cloud-download-alt"></i> استرجاع بياناتي
+              </button>
+            </div>
+          </div>
+          <div id="cloud-sync-status" class="cloud-sync-status" style="display:none;"></div>
+          
+          <!-- أزرار النسخ الاحتياطي اليدوي بملف مستقل -->
+          <div class="cloud-sync-backup-row">
+            <span class="cloud-sync-backup-label"><i class="fas fa-hdd text-gold"></i> نسخ احتياطي محلي:</span>
+            <div class="cloud-sync-backup-btns">
+              <button type="button" class="sync-backup-pill-btn" onclick="app.exportBookmarksJSON()" title="تصدير نسخة احتياطية كملف على جهازك">
+                <i class="fas fa-file-export"></i> تصدير ملف نسخة احتياطية
+              </button>
+              <button type="button" class="sync-backup-pill-btn" onclick="document.getElementById('import-bookmarks-file').click()" title="استيراد نسخة احتياطية من ملف">
+                <i class="fas fa-file-import"></i> استيراد من ملف
+              </button>
+              <input type="file" id="import-bookmarks-file" accept=".json" style="display:none;" onchange="app.importBookmarksJSON(event)">
+            </div>
+          </div>
+        </div>
+
+        <!-- قائمة العلامات المرجعية المحفوظة -->
+        <div class="glass-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="color:var(--gold-light); font-size:1.1rem; margin:0;">
+              <i class="fas fa-bookmark text-gold"></i> العلامات المرجعية ومواضع القراءة المحفوظة
+            </h3>
+            <span id="bookmarks-count-badge" style="font-size:0.78rem; color:var(--gold-primary); background:rgba(212,175,55,0.15); padding:2px 8px; border-radius:10px;">0 علامات</span>
+          </div>
+          <div id="bookmarks-list-container"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================
+         TAFSIR DRAWER / MODAL (أمهات تفاسير أهل البيت)
+         ================================================================ -->
+    <div class="tafsir-drawer-overlay" id="tafsir-overlay" onclick="app.closeTafsirDrawer()"></div>
+    
+    <div class="tafsir-drawer" id="tafsir-drawer">
+      <div class="drawer-header" style="padding:12px 16px;">
+        <div class="drawer-title-group">
+          <h2 id="drawer-ayah-title" style="font-size:1.05rem;">تفسير الآية الشريفة</h2>
+        </div>
+        <button class="tool-icon-btn" onclick="app.closeTafsirDrawer()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="drawer-body" style="padding:16px;">
+        <div class="tafsir-passage-notice-banner" id="drawer-passage-notice" style="display:none; margin-bottom:12px;"></div>
+        <div class="ayah-highlight-quote" id="drawer-ayah-quote" style="font-size:1.35rem; line-height:2; padding:12px 16px; margin-bottom:12px;"></div>
+
+        <!-- Multi-Ayah Thematic Contextual Cluster (السياق والآيات المتصلة بهذا التفسير موضوعياً) -->
+        <div id="drawer-thematic-cluster" style="display:none; margin-bottom:12px; padding:10px 14px; background:rgba(212,175,55,0.08); border:1.5px solid rgba(212,175,55,0.3); border-radius:10px;">
+          <div style="font-size:0.84rem; color:var(--gold-primary); font-weight:bold; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+            <i class="fas fa-project-diagram text-gold"></i> السياق الموضوعي والآيات الشقيقة المتصلة بالتفسير:
+          </div>
+          <div id="drawer-cluster-pills" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+
+        <!-- Audio Tafsir Player Bar (التفسير الصوتي للآية) -->
+        <div class="audio-tafsir-bar">
+          <button class="btn-play-audio-tafsir" id="btn-audio-tafsir" onclick="app.toggleAudioTafsir()">
+            <i class="fas fa-volume-up"></i>
+            <span id="audio-tafsir-btn-label">استمع للتفسير صوتياً (استوديو)</span>
+          </button>
+          <div class="audio-tafsir-status" id="audio-tafsir-status">
+            <span><i class="fas fa-headphones text-gold"></i> صوت استوديو نقي ومضبوط الحركات (بدون بحة)</span>
+          </div>
+
+          <!-- Drawer Audio Progress Bar (شريط التقدم الصوتي للتفسير في النافذة مع أدوات التحكم) -->
+          <div class="reader-audio-progress-bar" id="drawer-audio-progress-bar" style="display:none; margin-top:8px;">
+            <div class="reader-audio-progress-header">
+              <span class="reader-audio-label"><i class="fas fa-headphones text-gold"></i> تقدم الاستماع للتفسير</span>
+              <div class="reader-audio-times">
+                <span id="drawer-audio-current-time" class="time-cur">00:00</span>
+                <span class="time-sep">/</span>
+                <span id="drawer-audio-total-time" class="time-tot">--:--</span>
+              </div>
+            </div>
+            <div class="reader-audio-slider-wrap" id="drawer-audio-slider-wrap" onclick="app.seekDrawerAudio(event)" title="انقر أو اسحب لتقديم أو ترجيع الصوت">
+              <div class="reader-audio-slider-track">
+                <div class="reader-audio-slider-fill" id="drawer-audio-slider-fill"></div>
+                <div class="reader-audio-slider-thumb" id="drawer-audio-slider-thumb"></div>
+              </div>
+            </div>
+            <!-- أزرار التحكم السريع: التقديم والتأخير وإعادة الاستماع والإيقاف المؤقت -->
+            <div class="reader-audio-controls-row">
+              <div class="audio-ctrl-btns-group">
+                <button type="button" class="audio-skip-pill" onclick="app.skipDrawerAudio(-10)" title="ترجيع 10 ثوانٍ للخلف">
+                  <i class="fas fa-undo"></i> 10ث-
+                </button>
+                <button type="button" class="audio-skip-pill" onclick="app.skipDrawerAudio(-5)" title="ترجيع 5 ثوانٍ للخلف">
+                  <i class="fas fa-backward"></i> 5ث-
+                </button>
+                <button type="button" class="audio-skip-pill play-pause-btn" id="drawer-audio-play-pause-btn" onclick="app.togglePauseDrawerAudio()" title="إيقاف مؤقت / استئناف">
+                  <i class="fas fa-pause"></i> إيقاف مؤقت
+                </button>
+                <button type="button" class="audio-skip-pill primary" onclick="app.restartDrawerAudio()" title="إعادة الاستماع من البداية">
+                  <i class="fas fa-redo-alt"></i> البداية
+                </button>
+                <button type="button" class="audio-skip-pill" onclick="app.skipDrawerAudio(5)" title="تقديم 5 ثوانٍ للأمام">
+                  5ث+ <i class="fas fa-forward"></i>
+                </button>
+                <button type="button" class="audio-skip-pill" onclick="app.skipDrawerAudio(10)" title="تقديم 10 ثوانٍ للأمام">
+                  10ث+ <i class="fas fa-redo"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;">
+            <select id="tafsir-voice-select" class="reciter-select" onchange="app.setAudioTafsirVoice(this.value)" style="padding:3px 8px; font-size:0.75rem; border-color:var(--gold-primary);">
+              <option value="ar-SA-HamedNeural" selected>🎙️ الشيخ حامد (الفصحى الهادئة ومخارج الحروف المتقنة)</option>
+              <option value="ar-IQ-BasselNeural">🎙️ الشيخ باسل (القارئ العراقي - تفخيم اللام الأصيل)</option>
+              <option value="hybrid-HamedBassel">✨ الشيخ حامد المطور (تجريبي: تفخيم باسل لأسماء الجلالة)</option>
+              <option value="ar-YE-SalehNeural">الشيخ صالح (فصحى تراثية وقورة)</option>
+              <option value="ar-AE-HamdanNeural">الشيخ حمدان (نبرة إذاعية واضحة)</option>
+            </select>
+            <div class="audio-tafsir-speed">
+              <button class="action-pill-btn" onclick="app.setAudioTafsirSpeed(0.9)">0.9x</button>
+              <button class="action-pill-btn active" onclick="app.setAudioTafsirSpeed(1.0)">1.0x</button>
+              <button class="action-pill-btn" onclick="app.setAudioTafsirSpeed(1.2)">1.2x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book Tabs -->
+        <div class="tafsir-tabs-nav" style="gap:6px; margin-bottom:12px; overflow-x:auto;">
+          <button class="tafsir-tab-btn active" data-tab="mizan" onclick="app.switchTafsirTab('mizan')">
+            📖 الميزان (الطباطبائي)
+          </button>
+          <button class="tafsir-tab-btn" data-tab="amthal" onclick="app.switchTafsirTab('amthal')">
+            📗 الأمثل (الشيرازي)
+          </button>
+          <button class="tafsir-tab-btn" data-tab="burhan" onclick="app.switchTafsirTab('burhan')">
+            📜 البرهان (العترة)
+          </button>
+          <button class="tafsir-tab-btn" data-tab="thaqalayn" onclick="app.switchTafsirTab('thaqalayn')">
+            📕 نور الثقلين (الحويزي)
+          </button>
+          <button class="tafsir-tab-btn" data-tab="majma" onclick="app.switchTafsirTab('majma')">
+            📓 مجمع البيان (الطبرسي)
+          </button>
+          <button class="tafsir-tab-btn" data-tab="fiqh" onclick="app.switchTafsirTab('fiqh')">
+            ⚖️ الفقه والدروس
+          </button>
+        </div>
+
+        <!-- Tafsir Panes -->
+        <div class="tafsir-content-pane" id="pane-mizan" style="font-size:0.95rem; line-height:1.8; padding:14px;"></div>
+        <div class="tafsir-content-pane" id="pane-amthal" style="display:none; font-size:0.95rem; line-height:1.8; padding:14px;"></div>
+        <div class="tafsir-content-pane" id="pane-burhan" style="display:none; font-size:0.95rem; line-height:1.8; padding:14px;"></div>
+        <div class="tafsir-content-pane" id="pane-thaqalayn" style="display:none; font-size:0.95rem; line-height:1.8; padding:14px;"></div>
+        <div class="tafsir-content-pane" id="pane-majma" style="display:none; font-size:0.95rem; line-height:1.8; padding:14px;"></div>
+        <div class="tafsir-content-pane" id="pane-fiqh" style="display:none; font-size:0.95rem; line-height:1.8; padding:14px;"></div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         STICKY AUDIO DOCK (مشغل التلاوة بأسفل الشاشة)
+         ================================================================ -->
+    <div class="audio-dock">
+      <div class="audio-dock-container">
+        
+        <!-- Row 1: Surah Info + Reciter Dropdown -->
+        <div class="dock-top-strip">
+          <div class="dock-info-group">
+            <div class="dock-surah-icon"><i class="fas fa-volume-up"></i></div>
+            <div class="dock-text-meta">
+              <span class="audio-surah-name" id="dock-surah-label">سورة الفاتحة</span>
+              <span class="audio-ayah-label" id="dock-ayah-label">الآية 1 من 7</span>
+            </div>
+          </div>
+          <div class="dock-reciter-wrapper">
+            <select class="dock-select" id="reciter-select">
+              <optgroup label="✨ تلاوة (آية بآية) - يدعم التكرار">
+                <option value="parhizgar" selected>القارئ شهريار برهيزكار (شيعي)</option>
+                <option value="karim_mansoori">القارئ كريم منصوري (شيعي)</option>
+                <option value="minshawy">الشيخ المنشاوي (مرتل)</option>
+                <option value="abdulbasit">الشيخ عبد الباسط (مرتل)</option>
+                <option value="alafasy">مشاري راشد العفاسي</option>
+                <option value="husary">الشيخ الحصري (المعلم)</option>
+              </optgroup>
+              <optgroup label="🎧 تلاوة متصلة (السورة كاملة)">
+                <option value="maytham_tammar">الحاج ميثم التمار (عراقي)</option>
+                <option value="amer_kazemi">الشيخ عامر الكاظمي (عراقي)</option>
+              </optgroup>
+            </select>
+          </div>
+          <button type="button" class="dock-close-btn" onclick="quranPlayer.closeDock()" title="إغلاق شريط الصوت">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- Row 1.5: Audio Dock Progress Bar (شريط تقدم التلاوة مع عداد الوقت ومؤشر السحب) -->
+        <div class="dock-audio-progress-row" id="dock-audio-progress-row">
+          <span class="dock-time-label" id="dock-audio-current-time">00:00</span>
+          <div class="dock-progress-wrap" id="dock-progress-wrap" onclick="quranPlayer.seek(event)" title="انقر أو اسحب لتقديم/ترجيع التلاوة">
+            <div class="dock-progress-track">
+              <div class="dock-progress-fill" id="dock-progress-fill"></div>
+              <div class="dock-progress-thumb" id="dock-progress-thumb"></div>
+            </div>
+          </div>
+          <span class="dock-time-label total" id="dock-audio-total-time">00:00</span>
+        </div>
+
+        <!-- Row 2: Central Playback & Options Controls -->
+        <div class="dock-controls-strip">
+          
+          <!-- Repeat Selector Pill -->
+          <div class="dock-control-item">
+            <div class="dock-select-pill">
+              <i class="fas fa-redo-alt text-gold" style="font-size:0.75rem;"></i>
+              <select class="dock-select-inline" id="ayah-repeat-select" title="تحديد عدد مرات إعادة الآية لتسهيل الحفظ والتثبيت" onchange="quranPlayer.setRepeatCount(this.value)">
+                <option value="1">تكرار: إيقاف (1x)</option>
+                <option value="2">إعادة مرتان (2x)</option>
+                <option value="3">إعادة 3 مرات (3x)</option>
+                <option value="5">إعادة 5 مرات (5x)</option>
+                <option value="7">إعادة 7 مرات (7x)</option>
+                <option value="10">إعادة 10 مرات (10x)</option>
+                <option value="999">تكرار مستمر (∞)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Playback Buttons (Previous, Master Play, Next + Skip Controls) -->
+          <div class="dock-play-buttons">
+            <button class="dock-btn dock-btn-sm" title="ترجيع 5 ثوانٍ" onclick="quranPlayer.skip(-5)">
+              <i class="fas fa-undo"></i>
+              <span class="btn-micro-badge">5ث</span>
+            </button>
+            <button class="dock-btn" title="الآية السابقة" onclick="quranPlayer.prevAyah()">
+              <i class="fas fa-step-forward"></i>
+            </button>
+            <button class="dock-btn btn-play-master" id="master-play-btn" title="تشغيل / إيقاف مؤقت" onclick="quranPlayer.togglePlayPause()">
+              <i class="fas fa-play"></i>
+            </button>
+            <button class="dock-btn" title="الآية التالية" onclick="quranPlayer.nextAyah()">
+              <i class="fas fa-step-backward"></i>
+            </button>
+            <button class="dock-btn dock-btn-sm" title="تقديم 5 ثوانٍ" onclick="quranPlayer.skip(5)">
+              <i class="fas fa-redo"></i>
+              <span class="btn-micro-badge">5ث</span>
+            </button>
+          </div>
+
+          <!-- Speed Selector Pill -->
+          <div class="dock-control-item" style="text-align:left; display:flex; justify-content:flex-end;">
+            <div class="dock-select-pill">
+              <i class="fas fa-tachometer-alt text-gold" style="font-size:0.75rem;"></i>
+              <select class="dock-select-inline" id="audio-speed-select" onchange="quranPlayer.setSpeed(this.value)" style="width:50px;">
+                <option value="0.75">0.75x</option>
+                <option value="1.0" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================================================================
+       AYAH CONTEXT ACTION SHEET (قائمة خيارات الآية عند الضغط أو الضغط مطولاً)
+       ================================================================ -->
+  <div class="ayah-context-overlay" id="ayah-context-overlay" onclick="app.closeAyahContextMenu()"></div>
+  <div class="ayah-context-sheet" id="ayah-context-sheet">
+    <div class="context-sheet-header">
+      <div class="context-title-box">
+        <i class="fas fa-quran text-gold"></i>
+        <span id="context-ayah-title">سورة الفاتحة - الآية 1</span>
+      </div>
+      <button class="context-close-btn" onclick="app.closeAyahContextMenu()" title="إغلاق"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Ayah Text Preview -->
+    <div class="context-ayah-preview" id="context-ayah-preview">
+      بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+    </div>
+
+    <!-- Actions Grid -->
+    <div class="context-actions-grid">
+      <button class="context-action-card primary" onclick="app.contextOpenTafsir()">
+        <i class="fas fa-book-reader action-icon"></i>
+        <div class="action-details">
+          <strong>قراءة التفسير المقارن</strong>
+          <small>الميزان، الأمثل، البرهان، نور الثقلين، ومجمع البيان</small>
+        </div>
+      </button>
+
+      <button class="context-action-card" onclick="app.contextPlayAyah()">
+        <i class="fas fa-volume-up action-icon"></i>
+        <div class="action-details">
+          <strong>استماع للآية</strong>
+          <small>تلاوة خاشعة بصوت القارئ المعتمد</small>
+        </div>
+      </button>
+
+      <button class="context-action-card" onclick="app.contextTestRecitation()">
+        <i class="fas fa-microphone action-icon"></i>
+        <div class="action-details">
+          <strong>تدريب النطق</strong>
+          <small>فحص مخارج الحروف بالذكاء الاصطناعي</small>
+        </div>
+      </button>
+
+      <button class="context-action-card" onclick="app.contextToggleBookmark()">
+        <i class="far fa-bookmark action-icon" id="context-bookmark-icon"></i>
+        <div class="action-details">
+          <strong id="context-bookmark-label">حفظ في العلامات</strong>
+          <small>إشارة مرجعية للرجوع للآية لاحقاً</small>
+        </div>
+      </button>
+
+      <button class="context-action-card" onclick="app.contextCopyAyah()">
+        <i class="fas fa-copy action-icon"></i>
+        <div class="action-details">
+          <strong>نسخ نص الآية</strong>
+          <small>نسخ الآية بالرسم والتشكيل للحافظة</small>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Continuation Popup (هل تريد أن يكمل القراءة؟ نعم / لا) -->
+  <div class="audio-playback-modal-overlay" id="play-confirm-overlay" onclick="quranPlayer.closePlaybackConfirm()">
+    <div class="audio-playback-modal" onclick="event.stopPropagation()">
+      <div class="playback-modal-header">
+        <i class="fas fa-volume-up text-gold"></i>
+        <h3 id="play-confirm-title" style="margin:0; font-size:1.05rem; color:var(--gold-light);">متابعة تلاوة القرآن الكريم</h3>
+      </div>
+      <div class="playback-modal-body">
+        <p id="play-confirm-text" style="font-size:1rem; line-height:1.8; margin:12px 0 16px 0; color:#f1f5f9;">
+          تم الانتهاء من تلاوة الآية الكريمة.<br><span style="color:var(--gold-light); font-weight:bold;">هل تريد أن يكمل القارئ تلاوة الآيات التالية؟</span>
+        </p>
+        <div class="playback-modal-buttons">
+          <button class="confirm-btn yes" onclick="quranPlayer.confirmPlayWithContinuation(true)">
+            <i class="fas fa-play"></i> نعم (إكمال التلاوة)
+          </button>
+          <button class="confirm-btn no" onclick="quranPlayer.confirmPlayWithContinuation(false)">
+            <i class="fas fa-stop"></i> لا (التوقف هنا)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: تفاصيل وفضائل السورة -->
+  <div class="surah-details-modal-overlay" id="surah-details-overlay" onclick="app.closeSurahDetailsModal()">
+    <div class="surah-details-modal" onclick="event.stopPropagation()">
+      <div class="surah-details-modal-header">
+        <div class="surah-details-title-wrap">
+          <i class="fas fa-quran text-gold"></i>
+          <h3 id="surah-modal-title" class="surah-details-modal-title">تفاصيل وفضائل السورة</h3>
+        </div>
+        <button type="button" class="surah-details-close-btn" onclick="app.closeSurahDetailsModal()" title="إغلاق النافذة">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="surah-details-modal-body" id="surah-modal-body">
+        <!-- يتم ملء المحتوى ديناميكياً بواسطة JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script src="js/surahs-data.js"></script>
+  <script src="js/quran-uthmani-data.js"></script>
+  <script src="js/jafari-data.js"></script>
+  <script src="js/audio-player.js"></script>
+  <script src="js/ai-engine.js"></script>
+  <script src="js/innovation-labs.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

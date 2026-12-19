@@ -1,0 +1,418 @@
+/* ==========================================================================
+   القرآن الجعفري - التصميم الملموم المتجاوب (للهاتف والحاسبة)
+   ========================================================================== */
+
+:root {
+  --primary-navy: #091322;
+  --secondary-navy: #0f1f33;
+  --surface-navy: #15263d;
+  --card-bg: rgba(21, 38, 61, 0.95);
+  --card-border: rgba(212, 175, 55, 0.25);
+  --gold-primary: #d4af37;
+  --gold-light: #f5e7b2;
+  --gold-hover: #e6c35c;
+  --gold-glow: rgba(212, 175, 55, 0.25);
+  --emerald-accent: #10b981;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --bg-gradient: radial-gradient(circle at 50% 10%, #152744 0%, #08111e 90%);
+  --font-quran: 'Amiri Quran', 'Scheherazade New', serif;
+  --font-ui: 'Cairo', 'Tajawal', system-ui, sans-serif;
+  --app-width: 540px; /* الوضع الملموم للهاتف افتراضياً */
+  --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="sepia"], [data-theme="light"] {
+  --primary-navy: #fbf7ee;
+  --secondary-navy: #f2e9d7;
+  --surface-navy: #ffffff;
+  --card-bg: #fcf9f2;
+  --card-border: rgba(180, 130, 20, 0.35);
+  --gold-primary: #b08210;
+  --gold-light: #523902;
+  --gold-hover: #946c07;
+  --gold-glow: rgba(176, 130, 16, 0.22);
+  --emerald-accent: #0f6c49;
+  --text-main: #19140e;
+  --text-muted: #5e503f;
+  --bg-gradient: linear-gradient(180deg, #f7f1e3 0%, #ede2cb 100%);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100%;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  background: #040810;
+  font-family: var(--font-ui);
+  color: var(--text-main);
+  direction: rtl;
+  line-height: 1.6;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+[data-theme="sepia"], [data-theme="light"] {
+  background: #ebe0ca !important;
+}
+
+body[data-theme="sepia"], body[data-theme="light"] {
+  background: #ebe0ca !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--primary-navy);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--card-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-primary);
+}
+
+/* App Container (المحدد الملموم لشاشة الهاتف وسط شاشة الحاسبة) */
+.app-container {
+  max-width: var(--app-width);
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), 0 0 25px var(--gold-glow);
+  border-left: 1px solid var(--card-border);
+  border-right: 1px solid var(--card-border);
+  transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  padding-bottom: 90px; /* space for sticky audio bar */
+}
+
+/* Mode: Expanded Desktop & AI / Search View Auto-Expansion (ملء الصفحة للبحث والتحقيق) */
+body.expanded-desktop-mode .app-container,
+body.tab-ai-active .app-container {
+  max-width: 95% !important;
+  width: 95% !important;
+  transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 1400px) {
+  body.expanded-desktop-mode .app-container,
+  body.tab-ai-active .app-container {
+    max-width: 1380px !important;
+  }
+}
+
+/* Top App Header */
+.app-header {
+  background: rgba(15, 31, 51, 0.98);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--card-border);
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding: 6px 12px;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.brand-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e5c365 0%, #997819 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-quran);
+  font-size: 1.35rem;
+  font-weight: bold;
+  color: #08111e;
+  box-shadow: 0 0 12px var(--gold-glow);
+  flex-shrink: 0;
+  line-height: 1;
+  text-align: center;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.brand-emblem-letter {
+  display: inline-block;
+  line-height: 1;
+  transform: translateY(-2.5px); /* Optical vertical centering for Amiri letter Qaf */
+}
+
+.brand-box:hover .brand-emblem {
+  transform: scale(1.05);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
+}
+
+.brand-titles h1,
+.brand-quran-text {
+  font-family: var(--font-quran);
+  font-size: 1.55rem;
+  font-weight: 400; /* إلغاء البولد لجعل الرسم القرآني والتشكيل فائق الدقة والوضوح */
+  color: var(--gold-light);
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  user-select: none;
+}
+
+.header-action-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hdr-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+  color: var(--gold-light);
+  padding: 5px 10px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: var(--transition);
+}
+
+.hdr-btn:hover {
+  background: var(--gold-primary);
+  color: #08111e;
+}
+
+/* Secondary Navigation Tabs Wrapper with Arrows */
+.sub-nav-wrapper {
+  position: sticky;
+  top: 49px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  background: rgba(8, 17, 30, 0.95);
+  border-bottom: 1px solid var(--card-border);
+  padding: 2px 6px;
+  width: 100%;
+  gap: 4px;
+}
+
+.sub-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  overflow-x: auto;
+  flex: 1;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.sub-nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-scroll-btn {
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: var(--gold-light);
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  font-size: 0.75rem;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.nav-scroll-btn:hover {
+  background: var(--gold-primary);
+  color: #08111e;
+  transform: scale(1.08);
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 8px var(--gold-glow);
+}
+
+.nav-scroll-btn:active {
+  transform: scale(0.95);
+}
+
+.nav-tab-pill {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: var(--transition);
+}
+
+.nav-tab-pill:hover {
+  color: var(--gold-light);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-tab-pill.active {
+  background: linear-gradient(135deg, #d4af37 0%, #aa8524 100%);
+  color: #08111e;
+  font-weight: bold;
+  box-shadow: 0 0 10px var(--gold-glow);
+}
+
+/* Main Content Area */
+.main-view-body {
+  padding: 6px 10px 120px 10px;
+  flex: 1;
+}
+
+.tab-view-section {
+  display: none;
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+.tab-view-section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.glass-box {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   DAY / LIGHT THEME (الوضع النهاري الملكي فائق الوضوح والأناقة)
+   ========================================================================== */
+[data-theme="sepia"] .app-header,
+[data-theme="light"] .app-header {
+  background: rgba(254, 251, 244, 0.97);
+  border-bottom: 1.5px solid rgba(176, 130, 16, 0.35);
+  box-shadow: 0 3px 12px rgba(90, 60, 10, 0.08);
+}
+
+[data-theme="sepia"] .brand-titles h1,
+[data-theme="sepia"] .brand-quran-text,
+[data-theme="light"] .brand-titles h1,
+[data-theme="light"] .brand-quran-text {
+  color: #3b2803 !important;
+  text-shadow: none;
+}
+
+[data-theme="sepia"] .hdr-btn,
+[data-theme="light"] .hdr-btn {
+  background: #ffffff;
+  border: 1.5px solid #b08210;
+  color: #3b2803;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(176, 130, 16, 0.15);
+}
+
+[data-theme="sepia"] .hdr-btn:hover,
+[data-theme="light"] .hdr-btn:hover {
+  background: #b08210;
+  color: #ffffff;
+}
+
+[data-theme="sepia"] .sub-nav-wrapper,
+[data-theme="light"] .sub-nav-wrapper {
+  background: #f4ecdc;
+  border-bottom: 1.5px solid rgba(176, 130, 16, 0.35);
+}
+
+[data-theme="sepia"] .sub-nav-tabs,
+[data-theme="light"] .sub-nav-tabs {
+  background: transparent;
+  border-bottom: none;
+}
+
+[data-theme="sepia"] .nav-scroll-btn,
+[data-theme="light"] .nav-scroll-btn {
+  background: rgba(176, 130, 16, 0.12);
+  border: 1px solid rgba(176, 130, 16, 0.35);
+  color: #7d5903;
+  box-shadow: 0 1px 4px rgba(125, 89, 3, 0.15);
+}
+
+[data-theme="sepia"] .nav-scroll-btn:hover,
+[data-theme="light"] .nav-scroll-btn:hover {
+  background: #b08210;
+  color: #ffffff;
+  border-color: #7d5903;
+  box-shadow: 0 2px 8px rgba(125, 89, 3, 0.3);
+}
+
+[data-theme="sepia"] .nav-tab-pill,
+[data-theme="light"] .nav-tab-pill {
+  color: #4a3618;
+  background: rgba(176, 130, 16, 0.09);
+  border: 1px solid rgba(176, 130, 16, 0.22);
+  font-weight: 700;
+}
+
+[data-theme="sepia"] .nav-tab-pill:hover,
+[data-theme="light"] .nav-tab-pill:hover {
+  background: rgba(176, 130, 16, 0.2);
+  color: #2b1d03;
+}
+
+[data-theme="sepia"] .nav-tab-pill.active,
+[data-theme="light"] .nav-tab-pill.active {
+  background: linear-gradient(135deg, #b08210 0%, #7d5903 100%);
+  color: #ffffff;
+  border-color: #7d5903;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(125, 89, 3, 0.35);
+}
+
+[data-theme="sepia"] .glass-box,
+[data-theme="light"] .glass-box {
+  background: #fffdf8;
+  border: 1.5px solid rgba(176, 130, 16, 0.35);
+  box-shadow: 0 4px 18px rgba(100, 70, 10, 0.08);
+}

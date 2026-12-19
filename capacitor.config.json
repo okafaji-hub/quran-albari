@@ -1,0 +1,8 @@
+{
+  "appId": "com.quranalbari.app",
+  "appName": "قرآن الباري",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
