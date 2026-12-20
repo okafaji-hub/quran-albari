@@ -212,6 +212,31 @@ body.clean-reading-mode #exit-clean-reading-btn {
   display: inline-flex;
 }
 
+/* إصلاح شريط التفسير الصوتي داخل النافذة حتى لا يُقص على الهواتف */
+#drawer-audio-progress-bar {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+#drawer-audio-progress-bar .reader-audio-controls-row,
+#drawer-audio-progress-bar .audio-ctrl-btns-group {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#drawer-audio-progress-bar .audio-skip-pill {
+  flex: 0 1 auto !important;
+  font-size: 0.78rem !important;
+  padding: 5px 8px !important;
+}
+
 /* Mode: Expanded Desktop & AI / Search View Auto-Expansion (ملء الصفحة للبحث والتحقيق) */
 body.expanded-desktop-mode .app-container,
 body.tab-ai-active .app-container {

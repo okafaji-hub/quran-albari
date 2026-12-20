@@ -1883,51 +1883,64 @@ class QuranJafariApp {
     })
     .catch(err => {
       if (sessionToken !== this.tafsirSessionId) return;
-      console.warn("Audio API fetch error, trying native mobile TTS:", err);
-      if (window.speechSynthesis && !/Windows/i.test(navigator.userAgent || "")) {
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(textToSpeak);
-          utter.lang = "ar-SA";
-          utter.rate = this.tafsirSpeechRate || 1.0;
-          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-          const arVoice = voices.find(v => /^ar/i.test(v.lang));
-          if (arVoice) utter.voice = arVoice;
+      console.warn("Audio API fetch error, using cloud Arabic TTS audio chunks:", err);
 
-          utter.onstart = () => {
-            if (sessionToken !== this.tafsirSessionId) return;
-            this.isTafsirAudioLoading = false;
-            this.isTafsirAudioPlaying = true;
-            if (dTotTimeEl) dTotTimeEl.textContent = "قراءة صوتية";
-            this.updateAudioTafsirUI("playing", "جارِ القراءة الصوتية للتفسير...");
-          };
-          utter.onend = () => {
-            if (sessionToken !== this.tafsirSessionId) return;
-            this.isTafsirAudioLoading = false;
-            this.isTafsirAudioPlaying = false;
-            this.updateAudioTafsirUI("idle", "");
-          };
-          utter.onerror = () => {
-            if (sessionToken !== this.tafsirSessionId) return;
-            this.isTafsirAudioLoading = false;
-            this.isTafsirAudioPlaying = false;
-            if (dTotTimeEl) dTotTimeEl.textContent = "غير متوفر";
-            this.updateAudioTafsirUI("idle", "تعذر تشغيل الصوت");
-          };
-          this.isTafsirAudioLoading = false;
-          this.isTafsirAudioPlaying = true;
-          if (dTotTimeEl) dTotTimeEl.textContent = "قراءة صوتية";
-          this.updateAudioTafsirUI("playing", "جارِ القراءة الصوتية للتفسير...");
-          window.speechSynthesis.speak(utter);
-          return;
-        } catch (ttsErr) {
-          console.warn("Native TTS fallback error:", ttsErr);
+      // تقسيم النص إلى جمل قصيرة (~160 حرف) لتشغيلها متتابعة عبر عنصر Audio مباشرة (يعمل على الأندرويد والآيفون)
+      const chunks = [];
+      const sentences = textToSpeak.replace(/\s+/g, " ").split(/(?<=[.،؛؟!\n])\s+/);
+      let current = "";
+      for (const s of sentences) {
+        if ((current + " " + s).trim().length <= 160) {
+          current = (current + " " + s).trim();
+        } else {
+          if (current) chunks.push(current);
+          if (s.length <= 160) {
+            current = s;
+          } else {
+            for (let i = 0; i < s.length; i += 155) {
+              chunks.push(s.slice(i, i + 155));
+            }
+            current = "";
+          }
         }
       }
-      this.isTafsirAudioLoading = false;
-      this.isTafsirAudioPlaying = false;
-      if (dTotTimeEl) dTotTimeEl.textContent = "غير متوفر";
-      this.updateAudioTafsirUI("idle", "الصوت الاستوديو غير متوفر حالياً");
+      if (current) chunks.push(current);
+      if (!chunks.length) return;
+
+      let idx = 0;
+      const playChunk = () => {
+        if (sessionToken !== this.tafsirSessionId) return;
+        if (idx >= chunks.length) {
+          this.isTafsirAudioLoading = false;
+          this.isTafsirAudioPlaying = false;
+          if (dFillEl) dFillEl.style.width = "100%";
+          this.updateAudioTafsirUI("idle", "");
+          return;
+        }
+        const chunkText = chunks[idx];
+        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q=${encodeURIComponent(chunkText)}`;
+        this.tafsirAudio.src = ttsUrl;
+        this.tafsirAudio.playbackRate = this.tafsirSpeechRate || 1.0;
+        this.tafsirAudio.onended = () => {
+          if (sessionToken !== this.tafsirSessionId) return;
+          idx++;
+          if (dFillEl) dFillEl.style.width = `${Math.round((idx / chunks.length) * 100)}%`;
+          playChunk();
+        };
+        this.tafsirAudio.onplay = () => {
+          if (sessionToken !== this.tafsirSessionId) return;
+          this.isTafsirAudioLoading = false;
+          this.isTafsirAudioPlaying = true;
+          if (dTotTimeEl) dTotTimeEl.textContent = `${idx + 1} / ${chunks.length}`;
+          this.updateAudioTafsirUI("playing", "جارِ القراءة الصوتية للتفسير...");
+        };
+        this.tafsirAudio.play().catch(e => {
+          console.warn("Cloud TTS chunk play error:", e);
+          idx++;
+          if (idx < chunks.length) playChunk();
+        });
+      };
+      playChunk();
     });
 
     const updateDrawerProgress = () => {
