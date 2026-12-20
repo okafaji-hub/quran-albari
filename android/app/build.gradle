@@ -7,7 +7,7 @@ android {
         applicationId "com.quranalbari.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode System.getenv("GITHUB_RUN_NUMBER") ? Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER")) : 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,8 +16,24 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        fixed {
+            storeFile file("quran-albari.keystore")
+            storePassword "QuranAlbari2026"
+            keyAlias "quran-albari"
+            keyPassword "QuranAlbari2026"
+        }
+    }
     buildTypes {
+        debug {
+            if (file("quran-albari.keystore").exists()) {
+                signingConfig signingConfigs.fixed
+            }
+        }
         release {
+            if (file("quran-albari.keystore").exists()) {
+                signingConfig signingConfigs.fixed
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
