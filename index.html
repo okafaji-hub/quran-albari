@@ -1171,8 +1171,8 @@
       }
       var mainBody = document.querySelector('.main-view-body');
       var containerH = mainBody ? mainBody.clientHeight : window.innerHeight;
-      var availH = Math.max(200, containerH - 64);
-      var lo = 8, hi = 32, best = 10;
+      var availH = Math.max(180, containerH - 96);
+      var lo = 7, hi = 28, best = 9;
       for (var i = 0; i < 12; i++) {
         var mid = (lo + hi) / 2;
         content.style.fontSize = mid + 'px';
@@ -1183,14 +1183,22 @@
           hi = mid;
         }
       }
-      content.style.fontSize = (best * 0.96).toFixed(1) + 'px';
+      content.style.fontSize = (best * 0.88).toFixed(1) + 'px';
+    }
+
+    function scheduleCleanFit() {
+      setTimeout(fitCleanMushafPageToScreen, 60);
+      setTimeout(fitCleanMushafPageToScreen, 250);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitCleanMushafPageToScreen);
+      }
     }
 
     function handleMushafViewModeChange(val) {
       if (val === 'clean-page') {
         if (window.app && app.setMushafViewMode) app.setMushafViewMode('page');
         document.body.classList.add('clean-reading-mode');
-        setTimeout(fitCleanMushafPageToScreen, 60);
+        scheduleCleanFit();
       } else {
         document.body.classList.remove('clean-reading-mode');
         fitCleanMushafPageToScreen();
@@ -1201,7 +1209,7 @@
       var isClean = document.body.classList.toggle('clean-reading-mode');
       var sel = document.getElementById('select-mushaf-view-mode');
       if (sel) sel.value = isClean ? 'clean-page' : 'page';
-      setTimeout(fitCleanMushafPageToScreen, 60);
+      scheduleCleanFit();
     }
 
     // إعادة ضبط حجم الخط تلقائياً عند تغيير الصفحة أو تدوير الشاشة
