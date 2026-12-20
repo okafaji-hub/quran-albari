@@ -1125,15 +1125,23 @@ mark.search-highlight,
 .mushaf-page-nav-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  scrollbar-width: none;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0;
-  padding: 0;
+  padding: 2px 0;
   margin-bottom: 6px;
+}
+
+.mushaf-page-nav-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .mushaf-page-nav-bar.bottom {
@@ -1188,9 +1196,14 @@ mark.search-highlight,
   align-items: center;
   gap: 6px;
   flex-wrap: nowrap;
-  flex: 1;
-  justify-content: center;
-  min-width: 0;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  min-width: max-content;
+  margin: 0 auto;
+}
+
+.page-nav-center-info > * {
+  flex-shrink: 0;
 }
 
 .page-meta-badge {
