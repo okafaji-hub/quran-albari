@@ -74,8 +74,11 @@
           </div>
         </div>
 
-        <!-- Header Actions: Install Help, Screen Size Toggle & Theme -->
+        <!-- Header Actions: Install Help, Update, Screen Size Toggle & Theme -->
         <div class="header-action-btns">
+          <button class="hdr-btn" id="btn-app-update" title="تحديث التطبيق لآخر نسخة" onclick="forceUpdateApp(this)" aria-label="تحديث التطبيق">
+            <i class="fas fa-sync-alt"></i>
+          </button>
           <button class="hdr-btn" id="btn-install-help" title="طريقة تثبيت التطبيق على الآيفون والأندرويد" onclick="openInstallHelpModal()" aria-label="طريقة تثبيت التطبيق">
             <i class="fas fa-question-circle"></i>
           </button>
@@ -1160,6 +1163,23 @@
     function closeInstallHelpModal() {
       var el = document.getElementById('install-help-overlay');
       if (el) el.style.display = 'none';
+    }
+    async function forceUpdateApp(btn) {
+      try {
+        var icon = btn ? btn.querySelector('i') : null;
+        if (icon) icon.classList.add('fa-spin');
+        if ('caches' in window) {
+          var keys = await caches.keys();
+          await Promise.all(keys.map(function(k) { return caches.delete(k); }));
+        }
+        if ('serviceWorker' in navigator) {
+          var regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(function(r) { return r.update().catch(function(){}); }));
+        }
+      } catch (e) {}
+      var url = new URL(window.location.href);
+      url.searchParams.set('v', Date.now());
+      window.location.replace(url.toString());
     }
 
     // حماية زر الرجوع: يتطلب الضغط مرتين للخروج من التطبيق مع إشعار تنبيهي
