@@ -57,17 +57,21 @@
 
 /* Selector Toolbar */
 .mushaf-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: var(--bg-deep, #08111e);
   display: flex;
   align-items: center;
   justify-content: flex-start;
   flex-wrap: nowrap;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 0;
+  padding: 6px 4px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   scrollbar-width: none;
-  padding-bottom: 2px;
 }
 
 .mushaf-toolbar::-webkit-scrollbar {
@@ -1123,6 +1127,10 @@ mark.search-highlight,
 /* Page Navigation Bar */
 /* Page Navigation Bar (بدون إحاطة خارجية) */
 .mushaf-page-nav-bar {
+  position: sticky;
+  top: 46px;
+  z-index: 44;
+  background: var(--bg-deep, #08111e) !important;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -1132,11 +1140,10 @@ mark.search-highlight,
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   scrollbar-width: none;
-  background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0;
-  padding: 2px 0;
+  padding: 4px 0 6px 0;
   margin-bottom: 6px;
 }
 
