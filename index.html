@@ -133,8 +133,9 @@
         <div class="mushaf-toolbar">
           <!-- قائمة طريقة العرض (بدون أيقونات ومصغر على قدر النص) -->
           <div class="view-mode-select-box" title="طريقة العرض">
-            <select class="view-mode-select-dropdown compact" id="select-mushaf-view-mode" onchange="app.setMushafViewMode(this.value)">
+            <select class="view-mode-select-dropdown compact" id="select-mushaf-view-mode" onchange="handleMushafViewModeChange(this.value)">
               <option value="page">صفحات المصحف</option>
+              <option value="clean-page">صفحة كاملة (قراءة صافية)</option>
               <option value="verses">قائمة الآيات</option>
             </select>
             <i class="fas fa-chevron-down view-mode-select-arrow"></i>
@@ -1165,8 +1166,19 @@
   </button>
 
   <script>
+    function handleMushafViewModeChange(val) {
+      if (val === 'clean-page') {
+        if (window.app && app.setMushafViewMode) app.setMushafViewMode('page');
+        document.body.classList.add('clean-reading-mode');
+      } else {
+        document.body.classList.remove('clean-reading-mode');
+        if (window.app && app.setMushafViewMode) app.setMushafViewMode(val);
+      }
+    }
     function toggleCleanReadingMode() {
-      document.body.classList.toggle('clean-reading-mode');
+      var isClean = document.body.classList.toggle('clean-reading-mode');
+      var sel = document.getElementById('select-mushaf-view-mode');
+      if (sel) sel.value = isClean ? 'clean-page' : 'page';
     }
     function openInstallHelpModal() {
       var el = document.getElementById('install-help-overlay');

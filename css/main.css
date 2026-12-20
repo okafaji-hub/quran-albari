@@ -133,20 +133,53 @@ body.clean-reading-mode .mushaf-page-nav-bar {
 }
 
 body.clean-reading-mode .main-view-body {
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 8px 90px 8px !important;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 6px 40px 6px !important;
 }
 
+body.clean-reading-mode .mushaf-page-container,
 body.clean-reading-mode .mushaf-page-sheet,
 body.clean-reading-mode .mushaf-frame,
 body.clean-reading-mode [class*="mushaf-decor"],
 body.clean-reading-mode .mushaf-corner-ornament,
-body.clean-reading-mode .mushaf-border-frame {
+body.clean-reading-mode .mushaf-border-frame,
+body.clean-reading-mode .mushaf-inner-frame {
   border: none !important;
+  outline: none !important;
   box-shadow: none !important;
+  background: transparent !important;
   background-image: none !important;
-  padding: 6px 4px !important;
+  padding: 2px 4px !important;
   margin: 0 !important;
   max-width: 100% !important;
+  width: 100% !important;
+}
+
+body.clean-reading-mode .mushaf-page-sheet::before,
+body.clean-reading-mode .mushaf-page-sheet::after,
+body.clean-reading-mode .mushaf-page-header,
+body.clean-reading-mode .mushaf-page-footer,
+body.clean-reading-mode .mushaf-surah-banner-ornament {
+  display: none !important;
+}
+
+body.clean-reading-mode .mushaf-text-flow,
+body.clean-reading-mode .mushaf-page-text,
+body.clean-reading-mode .mushaf-ayah-inline,
+body.clean-reading-mode .quran-page-body {
+  font-size: clamp(0.95rem, 3.8vw, 1.35rem) !important;
+  line-height: 1.72 !important;
+  text-align: justify !important;
+  padding: 0 2px !important;
+}
+
+@media (orientation: landscape) {
+  body.clean-reading-mode .mushaf-text-flow,
+  body.clean-reading-mode .mushaf-page-text,
+  body.clean-reading-mode .mushaf-ayah-inline,
+  body.clean-reading-mode .quran-page-body {
+    font-size: clamp(1.05rem, 2.2vw, 1.45rem) !important;
+    line-height: 1.8 !important;
+  }
 }
 
 #exit-clean-reading-btn {
