@@ -75,8 +75,11 @@
           </div>
         </div>
 
-        <!-- Header Actions: Install Help, Update, Screen Size Toggle & Theme -->
+        <!-- Header Actions: Settings, Update, Install Help, Screen Size Toggle & Theme -->
         <div class="header-action-btns">
+          <button class="hdr-btn" id="btn-app-settings" title="إعدادات التطبيق" onclick="openAppSettingsModal()" aria-label="إعدادات التطبيق">
+            <i class="fas fa-cog"></i>
+          </button>
           <button class="hdr-btn" id="btn-app-update" title="تحديث التطبيق لآخر نسخة" onclick="forceUpdateApp(this)" aria-label="تحديث التطبيق">
             <i class="fas fa-sync-alt"></i>
           </button>
@@ -834,8 +837,8 @@
             <!-- أزرار التحكم السريع: التقديم والتأخير وإعادة الاستماع والإيقاف المؤقت -->
             <div class="reader-audio-controls-row">
               <div class="audio-ctrl-btns-group">
-                <button type="button" class="audio-skip-pill" onclick="app.skipDrawerAudio(-5)" title="ترجيع 5 ثوانٍ للخلف">
-                  <i class="fas fa-backward"></i> 5ث-
+                <button type="button" class="audio-skip-pill" onclick="app.skipDrawerAudio(-getSkipSeconds())" title="ترجيع">
+                  <i class="fas fa-backward"></i>
                 </button>
                 <button type="button" class="audio-skip-pill play-pause-btn" id="drawer-audio-play-pause-btn" onclick="app.togglePauseDrawerAudio()" title="إيقاف مؤقت / استئناف">
                   <i class="fas fa-pause"></i> إيقاف مؤقت
@@ -843,8 +846,8 @@
                 <button type="button" class="audio-skip-pill primary" onclick="app.restartDrawerAudio()" title="إعادة الاستماع من البداية">
                   <i class="fas fa-redo-alt"></i> البداية
                 </button>
-                <button type="button" class="audio-skip-pill" onclick="app.skipDrawerAudio(5)" title="تقديم 5 ثوانٍ للأمام">
-                  5ث+ <i class="fas fa-forward"></i>
+                <button type="button" class="audio-skip-pill" onclick="app.skipDrawerAudio(getSkipSeconds())" title="تقديم">
+                  <i class="fas fa-forward"></i>
                 </button>
               </div>
             </div>
@@ -1150,6 +1153,35 @@
     </div>
   </div>
 
+  <!-- Modal: إعدادات التطبيق -->
+  <div class="surah-details-modal-overlay" id="app-settings-overlay" onclick="closeAppSettingsModal()" style="display:none; opacity:1; pointer-events:auto;">
+    <div class="surah-details-modal" onclick="event.stopPropagation()" style="max-width:420px;">
+      <div class="surah-details-modal-header">
+        <div class="surah-details-title-wrap">
+          <i class="fas fa-cog text-gold"></i>
+          <h3 class="surah-details-modal-title">إعدادات التطبيق</h3>
+        </div>
+        <button type="button" class="surah-details-close-btn" onclick="closeAppSettingsModal()" title="إغلاق النافذة">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="surah-details-modal-body" style="line-height:1.9; font-size:0.95rem;">
+        <div style="padding:12px 14px; border-radius:12px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.25);">
+          <label for="setting-skip-seconds" style="display:block; margin-bottom:8px; color:#d4af37; font-weight:700;">
+            <i class="fas fa-fast-forward"></i> مدة التقديم والترجيع الصوتي:
+          </label>
+          <select id="setting-skip-seconds" onchange="saveSkipSeconds(this.value)" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(8,17,30,0.85); color:#fff; border:1px solid rgba(212,175,55,0.4); font-family:inherit; font-size:0.95rem;">
+            <option value="3">3 ثوانٍ</option>
+            <option value="5" selected>5 ثوانٍ (افتراضي)</option>
+            <option value="10">10 ثوانٍ</option>
+            <option value="15">15 ثانية</option>
+            <option value="30">30 ثانية</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- زر عائم لإنهاء وضع القراءة الصافية -->
   <button type="button" id="exit-clean-reading-btn" onclick="toggleCleanReadingMode()" title="العودة للوضع العادي">
     <i class="fas fa-compress"></i>
@@ -1229,6 +1261,25 @@
     }
     function closeInstallHelpModal() {
       var el = document.getElementById('install-help-overlay');
+      if (el) el.style.display = 'none';
+    }
+    function getSkipSeconds() {
+      try {
+        var val = parseInt(localStorage.getItem('quran_skip_seconds') || '5', 10);
+        return isNaN(val) || val < 1 ? 5 : val;
+      } catch (e) { return 5; }
+    }
+    function saveSkipSeconds(val) {
+      try { localStorage.setItem('quran_skip_seconds', String(val)); } catch (e) {}
+    }
+    function openAppSettingsModal() {
+      var sel = document.getElementById('setting-skip-seconds');
+      if (sel) sel.value = String(getSkipSeconds());
+      var el = document.getElementById('app-settings-overlay');
+      if (el) el.style.display = 'flex';
+    }
+    function closeAppSettingsModal() {
+      var el = document.getElementById('app-settings-overlay');
       if (el) el.style.display = 'none';
     }
     async function forceUpdateApp(btn) {
