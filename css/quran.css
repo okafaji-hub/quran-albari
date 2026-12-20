@@ -328,7 +328,9 @@
   bottom: 0;
   left: 0;
   right: 0;
-  max-width: var(--app-width, 540px);
+  width: 100%;
+  max-width: min(var(--app-width, 540px), 100vw);
+  box-sizing: border-box;
   margin: 0 auto;
   z-index: 1000;
   background: rgba(8, 17, 30, 0.95);
@@ -336,8 +338,9 @@
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(212, 175, 55, 0.35);
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.75), 0 -1px 0 rgba(212, 175, 55, 0.2);
-  padding: 8px 12px 10px 12px;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
   border-radius: 20px 20px 0 0;
+  overflow: hidden;
   transform: translateY(115%);
   opacity: 0;
   visibility: hidden;
@@ -542,9 +545,11 @@
 .dock-controls-strip {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 6px;
   width: 100%;
+  box-sizing: border-box;
 }
 
 .dock-control-item {
