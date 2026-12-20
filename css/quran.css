@@ -60,7 +60,8 @@
   position: sticky;
   top: 0;
   z-index: 45;
-  background: var(--bg-deep, #08111e);
+  background: rgba(8, 17, 30, 0.95);
+  backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -72,6 +73,16 @@
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   scrollbar-width: none;
+}
+
+[data-theme="sepia"] .mushaf-toolbar,
+[data-theme="sepia"] .mushaf-page-nav-bar {
+  background: rgba(244, 236, 216, 0.96) !important;
+}
+
+[data-theme="light"] .mushaf-toolbar,
+[data-theme="light"] .mushaf-page-nav-bar {
+  background: rgba(248, 250, 252, 0.96) !important;
 }
 
 .mushaf-toolbar::-webkit-scrollbar {
@@ -1130,7 +1141,8 @@ mark.search-highlight,
   position: sticky;
   top: 46px;
   z-index: 44;
-  background: var(--bg-deep, #08111e) !important;
+  background: rgba(8, 17, 30, 0.95) !important;
+  backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: flex-start;
