@@ -1161,6 +1161,52 @@
       var el = document.getElementById('install-help-overlay');
       if (el) el.style.display = 'none';
     }
+
+    // حماية زر الرجوع: يتطلب الضغط مرتين للخروج من التطبيق مع إشعار تنبيهي
+    (function() {
+      var lastBackTime = 0;
+      var toastEl = null;
+      var toastTimer = null;
+
+      function showBackExitToast() {
+        if (!toastEl) {
+          toastEl = document.createElement('div');
+          toastEl.id = 'back-exit-toast';
+          toastEl.textContent = 'اضغط زر الرجوع مرة أخرى للخروج من التطبيق';
+          toastEl.style.cssText = 'position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(15,31,51,0.96);color:#f3e5ab;border:1px solid rgba(212,175,55,0.55);padding:10px 20px;border-radius:999px;font-size:0.9rem;font-family:inherit;z-index:99999;box-shadow:0 6px 24px rgba(0,0,0,0.55);white-space:nowrap;transition:opacity 0.25s ease;pointer-events:none;';
+          document.body.appendChild(toastEl);
+        }
+        toastEl.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() {
+          if (toastEl) toastEl.style.opacity = '0';
+        }, 2200);
+      }
+
+      try {
+        history.pushState({ quranAlbariExitGuard: true }, '');
+      } catch (e) {}
+
+      window.addEventListener('popstate', function() {
+        // إغلاق أي نافذة مفتوحة أولاً قبل التفكير بالخروج
+        var installModal = document.getElementById('install-help-overlay');
+        if (installModal && installModal.style.display === 'flex') {
+          closeInstallHelpModal();
+          try { history.pushState({ quranAlbariExitGuard: true }, ''); } catch (e) {}
+          return;
+        }
+        var now = Date.now();
+        if (now - lastBackTime < 2200) {
+          if (toastEl) toastEl.style.opacity = '0';
+          return;
+        }
+        lastBackTime = now;
+        showBackExitToast();
+        try {
+          history.pushState({ quranAlbariExitGuard: true }, '');
+        } catch (e) {}
+      });
+    })();
   </script>
 
   <!-- Javascript Modules -->
