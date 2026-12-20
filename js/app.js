@@ -1939,38 +1939,68 @@ class QuranJafariApp {
       playChunk();
     };
 
-    // على الهاتف أو GitHub Pages: استخدم خادم الشيخ حامد/باسل السحابي على Hugging Face أولاً
+    // على الهاتف أو GitHub Pages: شغّل صوت الشيخ حامد/باسل مباشرة من خادم Hugging Face عبر Audio بدون CORS
     if (!isLocalHost) {
       const hfBase = "https://okafaji-quran-albari-tts.hf.space";
-      fetch(`${hfBase}/api/tts`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: textToSpeak,
-          voice: this.tafsirVoice || "ar-SA-HamedNeural"
-        })
-      })
-      .then(res => {
-        if (!res.ok) throw new Error("HF TTS status " + res.status);
-        return res.json();
-      })
-      .then(data => {
-        if (sessionToken !== this.tafsirSessionId) return;
-        if (data && data.url) {
-          this.tafsirAudio.src = hfBase + data.url;
-          this.tafsirAudio.playbackRate = this.tafsirSpeechRate || 1.0;
-          this.tafsirAudio.play().catch(e => {
-            console.warn("HF audio play notice:", e);
-            playCloudTafsirTts();
-          });
+      const chosenVoice = this.tafsirVoice || "ar-SA-HamedNeural";
+      const chunks = [];
+      const sentences = textToSpeak.replace(/\s+/g, " ").split(/(?<=[.،؛؟!\n])\s+/);
+      let current = "";
+      for (const s of sentences) {
+        if ((current + " " + s).trim().length <= 450) {
+          current = (current + " " + s).trim();
         } else {
-          playCloudTafsirTts();
+          if (current) chunks.push(current);
+          if (s.length <= 450) {
+            current = s;
+          } else {
+            for (let i = 0; i < s.length; i += 440) {
+              chunks.push(s.slice(i, i + 440));
+            }
+            current = "";
+          }
         }
-      })
-      .catch(err => {
-        console.warn("HF TTS unavailable, falling back to cloud chunks:", err);
-        playCloudTafsirTts();
-      });
+      }
+      if (current) chunks.push(current);
+      if (!chunks.length) return;
+
+      let idx = 0;
+      const playHfChunk = () => {
+        if (sessionToken !== this.tafsirSessionId) return;
+        if (idx >= chunks.length) {
+          this.isTafsirAudioLoading = false;
+          this.isTafsirAudioPlaying = false;
+          if (dFillEl) dFillEl.style.width = "100%";
+          this.updateAudioTafsirUI("idle", "");
+          return;
+        }
+        const url = `${hfBase}/api/tts?voice=${encodeURIComponent(chosenVoice)}&text=${encodeURIComponent(chunks[idx])}`;
+        this.tafsirAudio.src = url;
+        this.tafsirAudio.playbackRate = this.tafsirSpeechRate || 1.0;
+        this.tafsirAudio.onended = () => {
+          if (sessionToken !== this.tafsirSessionId) return;
+          idx++;
+          if (dFillEl) dFillEl.style.width = `${Math.round((idx / chunks.length) * 100)}%`;
+          playHfChunk();
+        };
+        this.tafsirAudio.onplay = () => {
+          if (sessionToken !== this.tafsirSessionId) return;
+          this.isTafsirAudioLoading = false;
+          this.isTafsirAudioPlaying = true;
+          if (dTotTimeEl) dTotTimeEl.textContent = `${idx + 1} / ${chunks.length}`;
+          this.updateAudioTafsirUI("playing", "جارِ القراءة بصوت الاستوديو (الشيخ حامد/باسل)...");
+        };
+        this.tafsirAudio.onerror = () => {
+          if (sessionToken !== this.tafsirSessionId) return;
+          console.warn("HF direct audio error, falling back to cloud chunks");
+          playCloudTafsirTts();
+        };
+        this.tafsirAudio.play().catch(e => {
+          console.warn("HF audio play notice:", e);
+          playCloudTafsirTts();
+        });
+      };
+      playHfChunk();
       return;
     }
 
