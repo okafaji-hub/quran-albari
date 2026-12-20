@@ -1322,6 +1322,49 @@
       }, { passive: true });
     })();
 
+    // تقليب صفحات المصحف بالسحب اللمسي (يمين/يسار، وأعلى/أسفل في وضع القراءة الصافية)
+    (function() {
+      var sx = 0, sy = 0, st = 0, tracking = false;
+      document.addEventListener('touchstart', function(e) {
+        if (e.touches.length !== 1) return;
+        var sheet = e.target && e.target.closest ? e.target.closest('#mushaf-page-sheet') : null;
+        if (!sheet) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        st = Date.now();
+        tracking = true;
+      }, { passive: true });
+
+      document.addEventListener('touchend', function(e) {
+        if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+        tracking = false;
+        if (!window.app) return;
+        var dx = e.changedTouches[0].clientX - sx;
+        var dy = e.changedTouches[0].clientY - sy;
+        var dt = Date.now() - st;
+        if (dt > 700) return;
+
+        // سحب أفقي (يمين = الصفحة التالية، يسار = الصفحة السابقة كما في المصحف العربي)
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          if (dx > 0 && app.nextMushafPage) {
+            app.nextMushafPage();
+          } else if (dx < 0 && app.prevMushafPage) {
+            app.prevMushafPage();
+          }
+          return;
+        }
+
+        // سحب عمودي في وضع القراءة الصافية (أعلى = التالية، أسفل = السابقة)
+        if (document.body.classList.contains('clean-reading-mode') && Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.5) {
+          if (dy < 0 && app.nextMushafPage) {
+            app.nextMushafPage();
+          } else if (dy > 0 && app.prevMushafPage) {
+            app.prevMushafPage();
+          }
+        }
+      }, { passive: true });
+    })();
+
     // حماية زر الرجوع: يتطلب الضغط مرتين للخروج من التطبيق مع إشعار تنبيهي
     (function() {
       var lastBackTime = 0;
