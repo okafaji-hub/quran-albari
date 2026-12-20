@@ -2,6 +2,10 @@
   "appId": "com.quranalbari.app",
   "appName": "قرآن الباري",
   "webDir": "www",
+  "server": {
+    "url": "https://okafaji-hub.github.io/quran-albari/",
+    "cleartext": true
+  },
   "android": {
     "allowMixedContent": true
   }
