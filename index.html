@@ -1337,28 +1337,49 @@
         }, 2200);
       }
 
-      try {
-        history.pushState({ quranAlbariExitGuard: true }, '');
-      } catch (e) {}
-
-      window.addEventListener('popstate', function() {
-        // إغلاق أي نافذة مفتوحة أولاً قبل التفكير بالخروج
+      function handleBackPress(fromCapacitor) {
+        // إغلاق وضع القراءة الصافية أو أي نافذة مفتوحة أولاً
+        if (document.body.classList.contains('clean-reading-mode')) {
+          toggleCleanReadingMode();
+          if (!fromCapacitor) { try { history.pushState({ quranAlbariExitGuard: true }, ''); } catch (e) {} }
+          return;
+        }
         var installModal = document.getElementById('install-help-overlay');
         if (installModal && installModal.style.display === 'flex') {
           closeInstallHelpModal();
-          try { history.pushState({ quranAlbariExitGuard: true }, ''); } catch (e) {}
+          if (!fromCapacitor) { try { history.pushState({ quranAlbariExitGuard: true }, ''); } catch (e) {} }
           return;
         }
         var now = Date.now();
         if (now - lastBackTime < 2200) {
           if (toastEl) toastEl.style.opacity = '0';
+          if (fromCapacitor && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+            window.Capacitor.Plugins.App.exitApp();
+          }
           return;
         }
         lastBackTime = now;
         showBackExitToast();
-        try {
-          history.pushState({ quranAlbariExitGuard: true }, '');
-        } catch (e) {}
+        if (!fromCapacitor) {
+          try { history.pushState({ quranAlbariExitGuard: true }, ''); } catch (e) {}
+        }
+      }
+
+      try {
+        history.pushState({ quranAlbariExitGuard: true }, '');
+      } catch (e) {}
+
+      window.addEventListener('popstate', function() {
+        handleBackPress(false);
+      });
+
+      // دعم زر الرجوع الأصلي في تطبيق الأندرويد (Capacitor)
+      document.addEventListener('DOMContentLoaded', function() {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+          window.Capacitor.Plugins.App.addListener('backButton', function() {
+            handleBackPress(true);
+          });
+        }
       });
     })();
   </script>
