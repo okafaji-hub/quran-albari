@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: quran-albari-tts
+    runtime: docker
+    rootDir: tts-server
+    plan: free
+    healthCheckPath: /
