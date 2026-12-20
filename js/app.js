@@ -1939,9 +1939,38 @@ class QuranJafariApp {
       playChunk();
     };
 
-    // على الهاتف أو GitHub Pages: شغّل النطق السحابي مباشرة داخل ضغطة المستخدم حتى لا يحظره المتصفح
+    // على الهاتف أو GitHub Pages: استخدم خادم الشيخ حامد/باسل السحابي على Hugging Face أولاً
     if (!isLocalHost) {
-      playCloudTafsirTts();
+      const hfBase = "https://okafaji-quran-albari-tts.hf.space";
+      fetch(`${hfBase}/api/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: textToSpeak,
+          voice: this.tafsirVoice || "ar-SA-HamedNeural"
+        })
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("HF TTS status " + res.status);
+        return res.json();
+      })
+      .then(data => {
+        if (sessionToken !== this.tafsirSessionId) return;
+        if (data && data.url) {
+          this.tafsirAudio.src = hfBase + data.url;
+          this.tafsirAudio.playbackRate = this.tafsirSpeechRate || 1.0;
+          this.tafsirAudio.play().catch(e => {
+            console.warn("HF audio play notice:", e);
+            playCloudTafsirTts();
+          });
+        } else {
+          playCloudTafsirTts();
+        }
+      })
+      .catch(err => {
+        console.warn("HF TTS unavailable, falling back to cloud chunks:", err);
+        playCloudTafsirTts();
+      });
       return;
     }
 
