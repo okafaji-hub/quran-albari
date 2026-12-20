@@ -80,20 +80,96 @@ body[data-theme="sepia"], body[data-theme="light"] {
 }
 
 /* App Container (المحدد الملموم لشاشة الهاتف وسط شاشة الحاسبة) */
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
 .app-container {
   max-width: var(--app-width);
-  min-height: 100vh;
+  height: 100dvh;
+  height: 100vh;
   margin: 0 auto;
   background: var(--bg-gradient);
   background-attachment: fixed;
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), 0 0 25px var(--gold-glow);
   border-left: 1px solid var(--card-border);
   border-right: 1px solid var(--card-border);
   transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  padding-bottom: 90px; /* space for sticky audio bar */
+}
+
+.main-view-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 95px;
+}
+
+/* الوضع الأفقي (Landscape) للهواتف والحاسبة */
+@media (orientation: landscape) and (min-width: 600px) {
+  .app-container {
+    max-width: min(1120px, 96vw);
+  }
+}
+
+/* وضع القراءة الصافية بملء الشاشة (إخفاء الرسوم والأشرطة) */
+body.clean-reading-mode .app-container {
+  max-width: 100% !important;
+  width: 100% !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.clean-reading-mode .app-header,
+body.clean-reading-mode .sub-nav-wrapper,
+body.clean-reading-mode .mushaf-toolbar,
+body.clean-reading-mode .mushaf-page-nav-bar {
+  display: none !important;
+}
+
+body.clean-reading-mode .main-view-body {
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 8px 90px 8px !important;
+}
+
+body.clean-reading-mode .mushaf-page-sheet,
+body.clean-reading-mode .mushaf-frame,
+body.clean-reading-mode [class*="mushaf-decor"],
+body.clean-reading-mode .mushaf-corner-ornament,
+body.clean-reading-mode .mushaf-border-frame {
+  border: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  padding: 6px 4px !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+
+#exit-clean-reading-btn {
+  display: none;
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  z-index: 9999;
+  background: rgba(15, 31, 51, 0.88);
+  color: #f3e5ab;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+body.clean-reading-mode #exit-clean-reading-btn {
+  display: inline-flex;
 }
 
 /* Mode: Expanded Desktop & AI / Search View Auto-Expansion (ملء الصفحة للبحث والتحقيق) */

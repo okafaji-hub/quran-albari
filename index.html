@@ -182,6 +182,10 @@
               <i class="fas fa-info-circle text-gold"></i>
               <span>تفاصيل</span>
             </button>
+            <button type="button" class="page-nav-details-btn" id="btn-clean-reading-mode" onclick="toggleCleanReadingMode()" title="قراءة صافية بملء الشاشة بدون رسوم">
+              <i class="fas fa-book-reader text-gold"></i>
+              <span>قراءة صافية</span>
+            </button>
           </div>
         </div>
 
@@ -1154,7 +1158,16 @@
     </div>
   </div>
 
+  <!-- زر عائم لإنهاء وضع القراءة الصافية -->
+  <button type="button" id="exit-clean-reading-btn" onclick="toggleCleanReadingMode()" title="العودة للوضع العادي">
+    <i class="fas fa-compress"></i>
+    <span>إنهاء القراءة الصافية</span>
+  </button>
+
   <script>
+    function toggleCleanReadingMode() {
+      document.body.classList.toggle('clean-reading-mode');
+    }
     function openInstallHelpModal() {
       var el = document.getElementById('install-help-overlay');
       if (el) el.style.display = 'flex';
