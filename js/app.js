@@ -1942,7 +1942,8 @@ class QuranJafariApp {
     // على الهاتف أو GitHub Pages: شغّل صوت الشيخ حامد/باسل عبر Gradio API الرسمي في Hugging Face
     if (!isLocalHost) {
       const hfBase = "https://okafaji-quran-albari-tts.hf.space";
-      const chosenVoice = this.tafsirVoice || "ar-SA-HamedNeural";
+      const rawVoice = this.tafsirVoice || "ar-SA-HamedNeural";
+      const chosenVoice = (rawVoice === "hybrid-HamedBassel") ? "ar-SA-HamedNeural" : rawVoice;
       fetch(`${hfBase}/gradio_api/call/tts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
