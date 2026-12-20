@@ -74,8 +74,11 @@
           </div>
         </div>
 
-        <!-- Header Actions: Screen Size Toggle & Theme -->
+        <!-- Header Actions: Install Help, Screen Size Toggle & Theme -->
         <div class="header-action-btns">
+          <button class="hdr-btn" id="btn-install-help" title="طريقة تثبيت التطبيق على الآيفون والأندرويد" onclick="openInstallHelpModal()" aria-label="طريقة تثبيت التطبيق">
+            <i class="fas fa-question-circle"></i>
+          </button>
           <button class="hdr-btn" id="btn-screen-toggle" title="تكبير / تصغير عرض الشاشة" onclick="app.toggleFullScreen()">
             <i class="fas fa-expand"></i> توسيع الشاشة
           </button>
@@ -1105,6 +1108,60 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal: دليل تثبيت التطبيق على الآيفون والأندرويد -->
+  <div class="surah-details-modal-overlay" id="install-help-overlay" onclick="closeInstallHelpModal()" style="display:none; opacity:1; pointer-events:auto;">
+    <div class="surah-details-modal" onclick="event.stopPropagation()" style="max-width:480px;">
+      <div class="surah-details-modal-header">
+        <div class="surah-details-title-wrap">
+          <i class="fas fa-question-circle text-gold"></i>
+          <h3 class="surah-details-modal-title">طريقة تثبيت التطبيق على هاتفك</h3>
+        </div>
+        <button type="button" class="surah-details-close-btn" onclick="closeInstallHelpModal()" title="إغلاق النافذة">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="surah-details-modal-body" style="line-height:1.9; font-size:0.95rem;">
+        <div style="margin-bottom:16px; padding:12px 14px; border-radius:12px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.25);">
+          <h4 style="margin:0 0 8px 0; color:#d4af37; display:flex; align-items:center; gap:8px;">
+            <i class="fab fa-apple"></i> للآيفون والآيباد (متصفح Safari)
+          </h4>
+          <ol style="margin:0; padding-right:20px;">
+            <li>افتح رابط التطبيق في متصفح <strong>Safari</strong> (سفاري).</li>
+            <li>اضغط على زر <strong>المشاركة</strong> (المربع الذي به سهم للأعلى ⬆️) أسفل الشاشة.</li>
+            <li>مرّر القائمة للأسفل واختر <strong>"إضافة إلى الشاشة الرئيسية"</strong> (Add to Home Screen).</li>
+            <li>اضغط <strong>"إضافة" (Add)</strong> في الزاوية العليا، وسيظهر التطبيق كأيقونة على شاشتك ويفتح بملء الشاشة.</li>
+          </ol>
+        </div>
+
+        <div style="margin-bottom:14px; padding:12px 14px; border-radius:12px; background:rgba(46,204,113,0.08); border:1px solid rgba(46,204,113,0.25);">
+          <h4 style="margin:0 0 8px 0; color:#2ecc71; display:flex; align-items:center; gap:8px;">
+            <i class="fab fa-android"></i> للأندرويد (متصفح Chrome)
+          </h4>
+          <ol style="margin:0; padding-right:20px;">
+            <li>افتح الرابط في متصفح <strong>Chrome</strong>.</li>
+            <li>اضغط على النقاط الثلاث (<strong>⋮</strong>) أعلى الشاشة.</li>
+            <li>اختر <strong>"التثبيت كتطبيق"</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong> ثم اضغط <strong>تثبيت</strong>.</li>
+          </ol>
+        </div>
+
+        <p style="margin:0; font-size:0.85rem; opacity:0.85; text-align:center;">
+          <i class="fas fa-sync-alt text-gold"></i> التحديثات تنزل تلقائياً دون الحاجة لإعادة التثبيت.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openInstallHelpModal() {
+      var el = document.getElementById('install-help-overlay');
+      if (el) el.style.display = 'flex';
+    }
+    function closeInstallHelpModal() {
+      var el = document.getElementById('install-help-overlay');
+      if (el) el.style.display = 'none';
+    }
+  </script>
 
   <!-- Javascript Modules -->
   <script src="js/surahs-data.js"></script>
