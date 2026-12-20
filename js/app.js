@@ -1860,6 +1860,91 @@ class QuranJafariApp {
       this.tafsirAudio = new Audio();
     }
 
+    const isLocalHost = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || "") || window.location.protocol === "file:";
+
+    const playCloudTafsirTts = () => {
+      if (sessionToken !== this.tafsirSessionId) return;
+      const chunks = [];
+      const sentences = textToSpeak.replace(/\s+/g, " ").split(/(?<=[.،؛؟!\n])\s+/);
+      let current = "";
+      for (const s of sentences) {
+        if ((current + " " + s).trim().length <= 160) {
+          current = (current + " " + s).trim();
+        } else {
+          if (current) chunks.push(current);
+          if (s.length <= 160) {
+            current = s;
+          } else {
+            for (let i = 0; i < s.length; i += 155) {
+              chunks.push(s.slice(i, i + 155));
+            }
+            current = "";
+          }
+        }
+      }
+      if (current) chunks.push(current);
+      if (!chunks.length) return;
+
+      let idx = 0;
+      let useBackupProvider = false;
+
+      const playChunk = () => {
+        if (sessionToken !== this.tafsirSessionId) return;
+        if (idx >= chunks.length) {
+          this.isTafsirAudioLoading = false;
+          this.isTafsirAudioPlaying = false;
+          if (dFillEl) dFillEl.style.width = "100%";
+          this.updateAudioTafsirUI("idle", "");
+          return;
+        }
+        const chunkText = chunks[idx];
+        const ttsUrl = useBackupProvider
+          ? `https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text=${encodeURIComponent(chunkText)}`
+          : `https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q=${encodeURIComponent(chunkText)}`;
+
+        this.tafsirAudio.src = ttsUrl;
+        this.tafsirAudio.playbackRate = this.tafsirSpeechRate || 1.0;
+        this.tafsirAudio.onended = () => {
+          if (sessionToken !== this.tafsirSessionId) return;
+          idx++;
+          if (dFillEl) dFillEl.style.width = `${Math.round((idx / chunks.length) * 100)}%`;
+          playChunk();
+        };
+        this.tafsirAudio.onplay = () => {
+          if (sessionToken !== this.tafsirSessionId) return;
+          this.isTafsirAudioLoading = false;
+          this.isTafsirAudioPlaying = true;
+          if (dTotTimeEl) dTotTimeEl.textContent = `${idx + 1} / ${chunks.length}`;
+          this.updateAudioTafsirUI("playing", "جارِ القراءة الصوتية للتفسير...");
+        };
+        this.tafsirAudio.onerror = () => {
+          if (sessionToken !== this.tafsirSessionId) return;
+          if (!useBackupProvider) {
+            useBackupProvider = true;
+            playChunk();
+          } else {
+            this.isTafsirAudioLoading = false;
+            this.isTafsirAudioPlaying = false;
+            this.updateAudioTafsirUI("idle", "تعذر تحميل الصوت");
+          }
+        };
+        this.tafsirAudio.play().catch(e => {
+          console.warn("Cloud TTS play error:", e);
+          if (!useBackupProvider) {
+            useBackupProvider = true;
+            playChunk();
+          }
+        });
+      };
+      playChunk();
+    };
+
+    // على الهاتف أو GitHub Pages: شغّل النطق السحابي مباشرة داخل ضغطة المستخدم حتى لا يحظره المتصفح
+    if (!isLocalHost) {
+      playCloudTafsirTts();
+      return;
+    }
+
     const base = (window.location.protocol === "file:" || !window.location.host) ? "http://localhost/quran-hadi/" : "";
     const postEndpoint = `${base}api_tafsir_audio.php`;
 
@@ -1884,63 +1969,7 @@ class QuranJafariApp {
     .catch(err => {
       if (sessionToken !== this.tafsirSessionId) return;
       console.warn("Audio API fetch error, using cloud Arabic TTS audio chunks:", err);
-
-      // تقسيم النص إلى جمل قصيرة (~160 حرف) لتشغيلها متتابعة عبر عنصر Audio مباشرة (يعمل على الأندرويد والآيفون)
-      const chunks = [];
-      const sentences = textToSpeak.replace(/\s+/g, " ").split(/(?<=[.،؛؟!\n])\s+/);
-      let current = "";
-      for (const s of sentences) {
-        if ((current + " " + s).trim().length <= 160) {
-          current = (current + " " + s).trim();
-        } else {
-          if (current) chunks.push(current);
-          if (s.length <= 160) {
-            current = s;
-          } else {
-            for (let i = 0; i < s.length; i += 155) {
-              chunks.push(s.slice(i, i + 155));
-            }
-            current = "";
-          }
-        }
-      }
-      if (current) chunks.push(current);
-      if (!chunks.length) return;
-
-      let idx = 0;
-      const playChunk = () => {
-        if (sessionToken !== this.tafsirSessionId) return;
-        if (idx >= chunks.length) {
-          this.isTafsirAudioLoading = false;
-          this.isTafsirAudioPlaying = false;
-          if (dFillEl) dFillEl.style.width = "100%";
-          this.updateAudioTafsirUI("idle", "");
-          return;
-        }
-        const chunkText = chunks[idx];
-        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q=${encodeURIComponent(chunkText)}`;
-        this.tafsirAudio.src = ttsUrl;
-        this.tafsirAudio.playbackRate = this.tafsirSpeechRate || 1.0;
-        this.tafsirAudio.onended = () => {
-          if (sessionToken !== this.tafsirSessionId) return;
-          idx++;
-          if (dFillEl) dFillEl.style.width = `${Math.round((idx / chunks.length) * 100)}%`;
-          playChunk();
-        };
-        this.tafsirAudio.onplay = () => {
-          if (sessionToken !== this.tafsirSessionId) return;
-          this.isTafsirAudioLoading = false;
-          this.isTafsirAudioPlaying = true;
-          if (dTotTimeEl) dTotTimeEl.textContent = `${idx + 1} / ${chunks.length}`;
-          this.updateAudioTafsirUI("playing", "جارِ القراءة الصوتية للتفسير...");
-        };
-        this.tafsirAudio.play().catch(e => {
-          console.warn("Cloud TTS chunk play error:", e);
-          idx++;
-          if (idx < chunks.length) playChunk();
-        });
-      };
-      playChunk();
+      playCloudTafsirTts();
     });
 
     const updateDrawerProgress = () => {
