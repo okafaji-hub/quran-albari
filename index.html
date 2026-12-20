@@ -1181,6 +1181,74 @@
       window.location.replace(url.toString());
     }
 
+    // السحب للأسفل للتحديث (Pull-to-Refresh)
+    (function() {
+      var startY = 0;
+      var pullDist = 0;
+      var pulling = false;
+      var threshold = 80;
+      var ptrEl = null;
+
+      function getPtrEl() {
+        if (!ptrEl) {
+          ptrEl = document.createElement('div');
+          ptrEl.id = 'pull-to-refresh-indicator';
+          ptrEl.style.cssText = 'position:fixed;top:0;left:50%;transform:translate(-50%,-100%);background:rgba(15,31,51,0.96);color:#f3e5ab;border:1px solid rgba(212,175,55,0.55);padding:8px 18px;border-radius:999px;font-size:0.85rem;font-family:inherit;z-index:99998;box-shadow:0 6px 20px rgba(0,0,0,0.5);display:flex;align-items:center;gap:8px;transition:transform 0.15s ease;pointer-events:none;white-space:nowrap;';
+          ptrEl.innerHTML = '<i class="fas fa-sync-alt"></i><span>اسحب للأسفل لتحديث التطبيق</span>';
+          document.body.appendChild(ptrEl);
+        }
+        return ptrEl;
+      }
+
+      function isAtTop() {
+        var mainBody = document.querySelector('.main-view-body');
+        var mainTop = mainBody ? mainBody.scrollTop : 0;
+        return (window.scrollY || document.documentElement.scrollTop || 0) <= 2 && mainTop <= 2;
+      }
+
+      document.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 1 && isAtTop()) {
+          startY = e.touches[0].clientY;
+          pullDist = 0;
+          pulling = true;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchmove', function(e) {
+        if (!pulling) return;
+        var dy = e.touches[0].clientY - startY;
+        if (dy > 15 && isAtTop()) {
+          pullDist = Math.min(dy, 120);
+          var el = getPtrEl();
+          var y = Math.min(pullDist * 0.65, 68);
+          el.style.transform = 'translate(-50%,' + y + 'px)';
+          var span = el.querySelector('span');
+          if (span) {
+            span.textContent = pullDist >= threshold ? 'أفلت الآن للتحديث' : 'اسحب للأسفل لتحديث التطبيق';
+          }
+        } else if (dy <= 0) {
+          pulling = false;
+          if (ptrEl) ptrEl.style.transform = 'translate(-50%,-100%)';
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', function() {
+        if (!pulling) return;
+        pulling = false;
+        if (pullDist >= threshold) {
+          var el = getPtrEl();
+          var icon = el.querySelector('i');
+          var span = el.querySelector('span');
+          if (icon) icon.classList.add('fa-spin');
+          if (span) span.textContent = 'جارِ التحديث...';
+          forceUpdateApp();
+        } else if (ptrEl) {
+          ptrEl.style.transform = 'translate(-50%,-100%)';
+        }
+        pullDist = 0;
+      }, { passive: true });
+    })();
+
     // حماية زر الرجوع: يتطلب الضغط مرتين للخروج من التطبيق مع إشعار تنبيهي
     (function() {
       var lastBackTime = 0;
