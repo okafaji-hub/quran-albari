@@ -44,11 +44,6 @@ class QuranAudioPlayer {
         type: "ayah",
         urlPattern: (s, a) => `https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/${this.pad(s, 3)}${this.pad(a, 3)}.mp3`
       },
-      "alafasy": {
-        name: "مشاري راشد العفاسي (آية بآية)",
-        type: "ayah",
-        urlPattern: (s, a) => `https://everyayah.com/data/Alafasy_128kbps/${this.pad(s, 3)}${this.pad(a, 3)}.mp3`
-      },
       "husary": {
         name: "الشيخ محمود خليل الحصري (المعلم آية بآية)",
         type: "ayah",
@@ -337,7 +332,6 @@ class QuranAudioPlayer {
       "karim_mansoori": 5.8,
       "minshawy": 6.2,
       "abdulbasit": 7.5,
-      "alafasy": 5.4,
       "husary": 5.8
     };
     return offsets[this.currentReciter] || 5.6;
