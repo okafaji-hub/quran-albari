@@ -1173,9 +1173,11 @@
         content.style.fontSize = '';
         return;
       }
-      var availH = window.innerHeight - 28;
-      var lo = 11, hi = 34, best = 13;
-      for (var i = 0; i < 10; i++) {
+      var mainBody = document.querySelector('.main-view-body');
+      var containerH = mainBody ? mainBody.clientHeight : window.innerHeight;
+      var availH = Math.max(200, containerH - 64);
+      var lo = 8, hi = 32, best = 10;
+      for (var i = 0; i < 12; i++) {
         var mid = (lo + hi) / 2;
         content.style.fontSize = mid + 'px';
         if (content.scrollHeight <= availH) {
@@ -1185,7 +1187,7 @@
           hi = mid;
         }
       }
-      content.style.fontSize = best.toFixed(1) + 'px';
+      content.style.fontSize = (best * 0.96).toFixed(1) + 'px';
     }
 
     function handleMushafViewModeChange(val) {
